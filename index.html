@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة المحافظ الاستثمارية — تداول، السوق الأمريكي، الذهب والصناديق</title>
+  <title>بوابة المحافظ الاستثمارية — تداول، السوق الأمريكي، الذهب والفضة والصناديق</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -20,6 +20,7 @@
       --accent: #1d5fa7;
       --accent-soft: #eaf2fb;
       --danger: #b91c1c;
+      --danger-soft: #fef2f2;
       --warn: #b45309;
       --warn-soft: #fffbeb;
       --success: #15803d;
@@ -39,7 +40,7 @@
     }
 
     .container {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -126,6 +127,19 @@
     }
     .btn-accent:hover { background: #164982; }
 
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -197,12 +211,6 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-    }
-
-    .alert-warn {
-      background: var(--warn-soft);
-      border: 1px solid #fcd34d;
-      color: #78350f;
     }
 
     .alert-target {
@@ -426,7 +434,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      max-width: 640px;
+      max-width: 660px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -438,7 +446,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -462,9 +470,16 @@
 
     .modal-footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 10px;
       flex-wrap: wrap;
     }
   </style>
@@ -474,7 +489,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>بوابة المحافظ الاستثمارية الشاملة</h1>
-        <p>تداول السعودية • السوق الأمريكي (USD/SAR) • محفظة الذهب • الصناديق الاستثمارية</p>
+        <p>تداول السعودية • السوق الأمريكي (USD/SAR) • محفظة الذهب والفضة • الصناديق الاستثمارية</p>
         <div class="sync-status" id="syncStatus">
           <span class="dot"></span>
           <span id="syncText">جاهز — سعر الصرف المعتمد للدولار: 3.75 ر.س</span>
@@ -483,8 +498,7 @@
       <div class="actions">
         <button class="btn-primary" onclick="syncFromGoogleSheet()">مزامنة Google Sheets</button>
         <button class="btn-accent" onclick="openModal('sheetModal')">لصق سريع / إعدادات الشيت</button>
-        <button onclick="openModal('zajajModal')">تحديث زجاج (الراجحي)</button>
-        <button onclick="openModal('tslaModal')">تحديث كمية تسلا (TSLA)</button>
+        <button onclick="openEditModal()">تعديل سهم / صندوق</button>
         <button onclick="openModal('addStockModal')">+ إضافة أصل</button>
         <button onclick="resetToDefault()">استعادة البيانات الأصلية</button>
       </div>
@@ -510,7 +524,7 @@
           <button class="tab-btn" onclick="setFilter('دراية المالية', this)">دراية المالية</button>
           <button class="tab-btn" onclick="setFilter('الراجحي كابيتال', this)">الراجحي كابيتال</button>
           <button class="tab-btn" onclick="setFilter('السوق الأمريكي', this)">السوق الأمريكي</button>
-          <button class="tab-btn" onclick="setFilter('محفظة الذهب', this)">محفظة الذهب</button>
+          <button class="tab-btn" onclick="setFilter('الذهب والفضة', this)">الذهب والفضة</button>
           <button class="tab-btn" onclick="setFilter('الصناديق الاستثمارية', this)">الصناديق الاستثمارية</button>
         </div>
         <input type="text" class="search-input" id="searchInput" placeholder="بحث باسم السهم أو الرمز أو الصندوق..." oninput="renderAll()" />
@@ -522,7 +536,7 @@
             <tr>
               <th>المحفظة / الفئة</th>
               <th>الرمز</th>
-              <th>الأصل / السهم</th>
+              <th>الأصل / السهم / الصندوق</th>
               <th>الكمية / الوحدات</th>
               <th>متوسط التكلفة</th>
               <th>قيمة التكلفة (ر.س)</th>
@@ -532,6 +546,7 @@
               <th>التغير %</th>
               <th>هدف التخارج</th>
               <th>الحالة</th>
+              <th>إجراء</th>
             </tr>
           </thead>
           <tbody id="holdingsBody"></tbody>
@@ -542,11 +557,11 @@
     <div class="rules-box">
       <h3>قواعد المتابعة المعتمدة</h3>
       <ul>
-        <li>الاحتفاظ بمتوسطات التكلفة التاريخية وعدم تغييرها عند تحديث السوق.</li>
-        <li>تحويل أصول السوق الأمريكي المقومة بالدولار (\$) تلقائياً إلى الريال السعودي (× 3.75) لتوحيد الإجمالي.</li>
+        <li>الاحتفاظ بمتوسطات التكلفة التاريخية وعدم تغييرها عند تحديث السوق إلا عبر نافذة التعديل اليدوي.</li>
+        <li>تحويل أصول السوق الأمريكي المقومة بالدولار ($) تلقائياً إلى الريال السعودي (× 3.75) لتوحيد الإجمالي.</li>
         <li>تحديث أسعار السوق عبر المزامنة مع Google Sheets أو اللصق السريع أو التعديل المباشر في الجدول.</li>
         <li>فصل الربح والخسارة السعرية غير المحققة عن التوزيعات والعوائد المحققة.</li>
-        <li>التنبيه عند وصول الأسهم إلى مناطق التخارج المحددة وإعادة حساب الإجمالي عند إدخال كميات زجاج وتسلا.</li>
+        <li>استخدام زر <strong>تعديل سهم / صندوق</strong> لتحديث كميات أو تكاليف أي سهم أو صندوق استثماري أو معدن في أي وقت.</li>
       </ul>
     </div>
   </div>
@@ -560,63 +575,82 @@
         <input type="text" id="sheetUrlInput" />
       </div>
       <div class="form-group" style="margin-top:12px">
-        <label>لصق سريع لأسعار الأصول (الرمز والسعر في كل سطر — بالريال للسعودي/الذهب/الصناديق وبالدولار للأمريكي)</label>
-        <textarea id="quickPasteInput" rows="5" placeholder="مثال:&#10;1020 11.10&#10;AMD 434.53&#10;TSLA 355.73&#10;GOLD24 471.00"></textarea>
+        <label>لصق سريع لأسعار الأصول (الرمز والسعر في كل سطر — بالريال للسعودي/المعادن/الصناديق وبالدولار للأمريكي)</label>
+        <textarea id="quickPasteInput" rows="5" placeholder="مثال:&#10;1020 11.10&#10;AMD 434.53&#10;TSLA 355.73&#10;GOLD24 471.00&#10;SILVER 5650.00"></textarea>
       </div>
       <div class="modal-footer">
-        <button onclick="closeModal('sheetModal')">إغلاق</button>
-        <button class="btn-accent" onclick="applyQuickPaste()">تطبيق اللصق السريع</button>
-        <button class="btn-primary" onclick="saveAndSyncSheet()">حفظ ومزامنة الآن</button>
+        <div></div>
+        <div class="modal-footer-right">
+          <button onclick="closeModal('sheetModal')">إغلاق</button>
+          <button class="btn-accent" onclick="applyQuickPaste()">تطبيق اللصق السريع</button>
+          <button class="btn-primary" onclick="saveAndSyncSheet()">حفظ ومزامنة الآن</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- نافذة زجاج -->
-  <div class="modal-backdrop" id="zajajModal">
+  <!-- نافذة تعديل أي سهم أو صندوق أو أصل -->
+  <div class="modal-backdrop" id="editAssetModal">
     <div class="modal">
-      <h3>تحديث بيانات سهم زجاج (2150) — الراجحي كابيتال</h3>
+      <h3>تعديل بيانات سهم / صندوق / أصل (الكميات والتكاليف)</h3>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>اختر الأصل المراد تعديله</label>
+        <select id="editAssetSelect" onchange="populateEditForm()"></select>
+      </div>
       <div class="form-grid">
         <div class="form-group">
-          <label>الكمية</label>
-          <input type="number" id="zajajQty" step="1" />
+          <label>المحفظة / الفئة</label>
+          <select id="editPortfolio">
+            <option value="الأهلي كابيتال">الأهلي كابيتال</option>
+            <option value="دراية المالية">دراية المالية</option>
+            <option value="الراجحي كابيتال">الراجحي كابيتال</option>
+            <option value="السوق الأمريكي">السوق الأمريكي</option>
+            <option value="الذهب والفضة">الذهب والفضة</option>
+            <option value="الصناديق الاستثمارية">الصناديق الاستثمارية</option>
+          </select>
         </div>
         <div class="form-group">
-          <label>متوسط التكلفة (ر.س)</label>
-          <input type="number" id="zajajAvg" step="0.01" />
+          <label>العملة</label>
+          <select id="editCurrency">
+            <option value="SAR">ريال سعودي (SAR)</option>
+            <option value="USD">دولار أمريكي (USD)</option>
+          </select>
         </div>
         <div class="form-group">
-          <label>السعر الحالي (ر.س)</label>
-          <input type="number" id="zajajPrice" step="0.01" />
+          <label>الرمز (Ticker)</label>
+          <input type="text" id="editTicker" />
+        </div>
+        <div class="form-group">
+          <label>اسم الأصل / السهم / الصندوق</label>
+          <input type="text" id="editName" />
+        </div>
+        <div class="form-group">
+          <label>الكمية / الوحدات / الوزن</label>
+          <input type="number" id="editQty" step="0.0001" />
+        </div>
+        <div class="form-group">
+          <label>متوسط التكلفة للوحدة (بعملة الأصل)</label>
+          <input type="number" id="editAvg" step="0.0001" />
+        </div>
+        <div class="form-group">
+          <label>إجمالي التكلفة المباشرة (اختياري — اتركه فارغاً ليُحسب تلقائياً من الكمية × المتوسط)</label>
+          <input type="number" id="editCostOverride" step="0.01" placeholder="تلقائي" />
+        </div>
+        <div class="form-group">
+          <label>السعر الحالي للوحدة (بعملة الأصل)</label>
+          <input type="number" id="editPrice" step="0.0001" />
+        </div>
+        <div class="form-group">
+          <label>هدف التخارج (اختياري)</label>
+          <input type="text" id="editTarget" placeholder="مثال: 100 - 105" />
         </div>
       </div>
       <div class="modal-footer">
-        <button onclick="closeModal('zajajModal')">إلغاء</button>
-        <button class="btn-primary" onclick="saveZajaj()">حفظ وإعادة الحساب</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة تسلا -->
-  <div class="modal-backdrop" id="tslaModal">
-    <div class="modal">
-      <h3>تحديث كمية سهم تسلا (TSLA) — السوق الأمريكي</h3>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>عدد الأسهم (الكمية)</label>
-          <input type="number" id="tslaQty" step="0.0001" placeholder="أدخل عدد أسهم تسلا" />
+        <button class="btn-danger" onclick="deleteSelectedAsset()">حذف هذا الأصل</button>
+        <div class="modal-footer-right">
+          <button onclick="closeModal('editAssetModal')">إلغاء</button>
+          <button class="btn-primary" onclick="saveEditedAsset()">حفظ التعديلات</button>
         </div>
-        <div class="form-group">
-          <label>متوسط التكلفة (USD \$)</label>
-          <input type="number" id="tslaAvg" step="0.01" />
-        </div>
-        <div class="form-group">
-          <label>السعر الحالي (USD \$)</label>
-          <input type="number" id="tslaPrice" step="0.01" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button onclick="closeModal('tslaModal')">إلغاء</button>
-        <button class="btn-primary" onclick="saveTsla()">حفظ وإعادة الحساب</button>
       </div>
     </div>
   </div>
@@ -633,7 +667,7 @@
             <option value="دراية المالية">دراية المالية (SAR)</option>
             <option value="الراجحي كابيتال">الراجحي كابيتال (SAR)</option>
             <option value="السوق الأمريكي">السوق الأمريكي (USD)</option>
-            <option value="محفظة الذهب">محفظة الذهب (SAR)</option>
+            <option value="الذهب والفضة">الذهب والفضة (SAR)</option>
             <option value="الصناديق الاستثمارية">الصناديق الاستثمارية (SAR)</option>
           </select>
         </div>
@@ -653,15 +687,15 @@
           <input type="text" id="newName" placeholder="مثال: سابك أو إنفيديا" />
         </div>
         <div class="form-group">
-          <label>الكمية / الوحدات / الغرامات</label>
+          <label>الكمية / الوحدات / الوزن</label>
           <input type="number" id="newQty" step="0.0001" />
         </div>
         <div class="form-group">
-          <label>متوسط التكلفة (بعملة الأصل)</label>
+          <label>متوسط التكلفة للوحدة (بعملة الأصل)</label>
           <input type="number" id="newAvg" step="0.0001" />
         </div>
         <div class="form-group">
-          <label>السعر الحالي (بعملة الأصل)</label>
+          <label>السعر الحالي للوحدة (بعملة الأصل)</label>
           <input type="number" id="newPrice" step="0.0001" />
         </div>
         <div class="form-group">
@@ -670,24 +704,32 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button onclick="closeModal('addStockModal')">إلغاء</button>
-        <button class="btn-primary" onclick="addStock()">إضافة الأصل</button>
+        <div></div>
+        <div class="modal-footer-right">
+          <button onclick="closeModal('addStockModal')">إلغاء</button>
+          <button class="btn-primary" onclick="addStock()">إضافة الأصل</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSF40-5IHmSJqRV2ImOVUdqHb5zx43qXpKsZbO7FSKlnWYosX2lJeEuNzWF9WozThWt9tszTMOzw65u/pub?output=csv';
-    const STORAGE_KEY = 'tadawul_portfolios_clean_v3';
+    const STORAGE_KEY = 'tadawul_portfolios_clean_v4';
     const USD_TO_SAR = 3.75;
     const PORTFOLIO_ORDER = [
       'الأهلي كابيتال',
       'دراية المالية',
       'الراجحي كابيتال',
       'السوق الأمريكي',
-      'محفظة الذهب',
+      'الذهب والفضة',
       'الصناديق الاستثمارية'
     ];
+
+    // تنظيف أي مفاتيح قديمة في المتصفح لضمان ظهور التحديثات الجديدة
+    ['tadawul_portfolios_clean_v1', 'tadawul_portfolios_clean_v2', 'tadawul_portfolios_clean_v3'].forEach(k => {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
 
     function cloneDefault() {
       return {
@@ -706,35 +748,35 @@
             dividendsStocks: 23042.90,
             dividendsSukuk: 0,
             realizedLoss: 20000.00,
-            notes: 'توزيعات دراية (2021–2026): 23,042.90 ر.س | خسارة محققة إضافية نحو 20,000 ر.س بسبب شطب شركة.'
+            notes: 'رقم المحفظة: 1029536 | توزيعات دراية (2021–2026): 23,042.90 ر.س | خسارة محققة إضافية نحو 20,000 ر.س بسبب شطب شركة.'
           },
           'الراجحي كابيتال': {
             cash: 0,
             dividendsStocks: 2832.70,
             dividendsSukuk: 0,
             realizedLoss: 0,
-            notes: 'توزيعات الراجحي: 2,832.70 ر.س (منها زجاج 103.50 ر.س) | بانتظار استكمال بيانات زجاج.'
+            notes: 'توزيعات الراجحي: 2,832.70 ر.س (منها زجاج 103.50 ر.س) | يمكنك تعديل كمية وتكلفة زجاج من زر "تعديل سهم / صندوق".'
           },
           'السوق الأمريكي': {
             cash: 0,
             dividendsStocks: 0,
             dividendsSukuk: 0,
             realizedLoss: 0,
-            notes: 'الأسعار والتكاليف مقومة بالدولار (\$) وتُحوّل تلقائياً إلى الريال السعودي بسعر صرف 3.75 ر.س | بانتظار إدخال عدد أسهم تسلا (TSLA).'
+            notes: 'الأسعار والتكاليف مقومة بالدولار ($) وتُحوّل تلقائياً إلى الريال السعودي بسعر صرف 3.75 ر.س | تشمل AMD و Tesla.'
           },
-          'محفظة الذهب': {
+          'الذهب والفضة': {
             cash: 0,
             dividendsStocks: 0,
             dividendsSukuk: 0,
             realizedLoss: 0,
-            notes: 'إجمالي الوزن: 630 غرام (40 غرام بتكلفة 18,132 ر.س + 590 غرام بتكلفة 100,000 ر.س) | السعر الحالي للغرام عيار 24: 471.00 ر.س.'
+            notes: 'الذهب: 630 غرام (40غ بتكلفة 18,132 ر.س + 590غ بتكلفة 100,000 ر.س) | الفضة: 1 كغ بتكلفة 5,500 ر.س.'
           },
           'الصناديق الاستثمارية': {
             cash: 0,
             dividendsStocks: 0,
             dividendsSukuk: 0,
             realizedLoss: 0,
-            notes: 'تشمل صندوق الراجحي للتوزيعات الشهرية، صندوق الراجحي للبتروكيماويات، وصندوق دراهم.'
+            notes: 'تشمل صندوق الراجحي للتوزيعات الشهرية (333.71 وحدة)، صندوق الراجحي للبتروكيماويات (1,000 وحدة)، وصندوق دراهم (8,505 ر.س).'
           }
         },
         holdings: [
@@ -753,18 +795,18 @@
           { id: 'ahli-8210', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '8210', name: 'بوبا العربية', qty: 369, avgCost: 191.29989, costOverride: 70589.66, price: 150.50, target: '' },
 
           // دراية المالية
-          { id: 'der-4140', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4140', name: 'الموارد', qty: 50, avgCost: 88.793, price: 85.00, target: '' },
-          { id: 'der-2081', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2081', name: 'الخريف', qty: 9, avgCost: 129.00, price: 80.50, target: '' },
-          { id: 'der-2150', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2150', name: 'أميانتيت', qty: 2000, avgCost: 22.0974, price: 8.97, target: '' },
-          { id: 'der-2310', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2310', name: 'سبكيم', qty: 5602, avgCost: 25.256, price: 11.89, target: '' },
-          { id: 'der-3050', portfolio: 'دراية المالية', currency: 'SAR', ticker: '3050', name: 'أسمنت الجنوب', qty: 1320, avgCost: 32.97, price: 15.09, target: '' },
-          { id: 'der-4163', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4163', name: 'المواساة', qty: 215, avgCost: 81.90, price: 58.35, target: '' },
-          { id: 'der-4142', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4142', name: 'SMC', qty: 36, avgCost: 25.00, price: 12.16, target: '' },
+          { id: 'der-3050', portfolio: 'دراية المالية', currency: 'SAR', ticker: '3050', name: 'أسمنت الجنوب', qty: 1320, avgCost: 32.9618, price: 15.23, target: '' },
+          { id: 'der-4163', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4163', name: 'المواساة', qty: 215, avgCost: 81.8891, price: 58.80, target: '' },
+          { id: 'der-4142', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4142', name: 'اس ام سي (SMC)', qty: 36, avgCost: 25.0000, price: 12.20, target: '' },
           { id: 'der-4110', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4110', name: 'باتك', qty: 10000, avgCost: 3.2142, price: 1.59, target: '' },
-          { id: 'der-2382', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2382', name: 'المنجم', qty: 333, avgCost: 66.782, price: 50.85, target: '' },
-          { id: 'der-4183', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4183', name: 'سمو', qty: 950, avgCost: 39.4252, price: 29.00, target: '' },
-          { id: 'der-4330', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4330', name: 'الراجحي ريت', qty: 1191, avgCost: 8.2236, price: 7.11, target: '' },
-          { id: 'der-7203', portfolio: 'دراية المالية', currency: 'SAR', ticker: '7203', name: 'علم', qty: 51, avgCost: 631.50, price: 639.50, target: '' },
+          { id: 'der-2382', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2382', name: 'شركة المنجم للأغذية', qty: 333, avgCost: 66.7822, price: 51.00, target: '' },
+          { id: 'der-4183', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4183', name: 'سمو', qty: 950, avgCost: 39.4254, price: 29.22, target: '' },
+          { id: 'der-4330', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4330', name: 'الراجحي ريت', qty: 1191, avgCost: 8.2236, price: 7.09, target: '' },
+          { id: 'der-7203', portfolio: 'دراية المالية', currency: 'SAR', ticker: '7203', name: 'علم', qty: 51, avgCost: 631.4706, price: 637.50, target: '' },
+          { id: 'der-4140', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4140', name: 'الموارد', qty: 50, avgCost: 88.7930, price: 83.85, target: '' },
+          { id: 'der-2081', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2081', name: 'الخريف', qty: 9, avgCost: 128.4578, price: 80.35, target: '' },
+          { id: 'der-2150', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2150', name: 'أميانتيت', qty: 2000, avgCost: 22.0974, price: 9.02, target: '' },
+          { id: 'der-2310', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2310', name: 'سبكيم', qty: 5602, avgCost: 25.2594, price: 12.00, target: '' },
 
           // الراجحي كابيتال
           { id: 'raj-4003', portfolio: 'الراجحي كابيتال', currency: 'SAR', ticker: '4003', name: 'إكسترا', qty: 183, avgCost: 99.98, price: 67.15, target: '' },
@@ -774,9 +816,10 @@
           { id: 'us-amd', portfolio: 'السوق الأمريكي', currency: 'USD', ticker: 'AMD', name: 'Advanced Micro Devices (AMD)', qty: 6, avgCost: 528.35, price: 434.53, target: '' },
           { id: 'us-tsla', portfolio: 'السوق الأمريكي', currency: 'USD', ticker: 'TSLA', name: 'Tesla Inc. (TSLA)', qty: 0, avgCost: 395.23, price: 355.73, target: '' },
 
-          // محفظة الذهب (بالغرام عيار 24)
-          { id: 'gold-1', portfolio: 'محفظة الذهب', currency: 'SAR', ticker: 'GOLD24', name: 'سبيكة ذهب — الدفعة الأولى (غرام)', qty: 40, avgCost: 453.30, costOverride: 18132.00, price: 471.00, target: '' },
-          { id: 'gold-2', portfolio: 'محفظة الذهب', currency: 'SAR', ticker: 'GOLD24', name: 'سبيكة ذهب — الدفعة الثانية (غرام)', qty: 590, avgCost: 169.4915, costOverride: 100000.00, price: 471.00, target: '' },
+          // الذهب والفضة
+          { id: 'gold-1', portfolio: 'الذهب والفضة', currency: 'SAR', ticker: 'GOLD24', name: 'سبيكة ذهب — الدفعة الأولى (غرام)', qty: 40, avgCost: 453.30, costOverride: 18132.00, price: 471.00, target: '' },
+          { id: 'gold-2', portfolio: 'الذهب والفضة', currency: 'SAR', ticker: 'GOLD24', name: 'سبيكة ذهب — الدفعة الثانية (غرام)', qty: 590, avgCost: 169.4915, costOverride: 100000.00, price: 471.00, target: '' },
+          { id: 'silver-1', portfolio: 'الذهب والفضة', currency: 'SAR', ticker: 'SILVER-KG', name: 'سبيكة / صندوق فضة (1 كغ)', qty: 1, avgCost: 5500.00, costOverride: 5500.00, price: 5500.00, target: '' },
 
           // الصناديق الاستثمارية
           { id: 'fund-raj-div', portfolio: 'الصناديق الاستثمارية', currency: 'SAR', ticker: 'RAJ-DIV', name: 'صندوق الراجحي للتوزيعات الشهرية', qty: 333.71, avgCost: 9.66, price: 9.42, target: '' },
@@ -790,14 +833,28 @@
     let currentFilter = 'ALL';
 
     function loadState() {
+      const def = cloneDefault();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefault();
+        if (!raw) return def;
         const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.holdings)) return cloneDefault();
-        return Object.assign(cloneDefault(), parsed);
+        if (!parsed || !Array.isArray(parsed.holdings)) return def;
+
+        // دمج آمن يضمن عدم فقدان أي أصل أو محفظة جديدة
+        const existingIds = new Set(parsed.holdings.map(h => h.id));
+        const mergedHoldings = [...parsed.holdings];
+        def.holdings.forEach(item => {
+          if (!existingIds.has(item.id)) mergedHoldings.push(item);
+        });
+
+        return {
+          sheetUrl: parsed.sheetUrl || def.sheetUrl,
+          lastUpdated: parsed.lastUpdated || null,
+          portfoliosMeta: Object.assign({}, def.portfoliosMeta, parsed.portfoliosMeta || {}),
+          holdings: mergedHoldings
+        };
       } catch (e) {
-        return cloneDefault();
+        return def;
       }
     }
 
@@ -808,10 +865,11 @@
     }
 
     function resetToDefault() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       state = cloneDefault();
       saveState();
       renderAll();
-      document.getElementById('syncText').textContent = 'تمت استعادة البيانات الشاملة المحدّثة';
+      document.getElementById('syncText').textContent = 'تمت استعادة جميع البيانات الأصلية بنجاح';
     }
 
     function fmt(num, dec = 2) {
@@ -883,7 +941,7 @@
         <div class="kpi-card">
           <div class="kpi-label">إجمالي القيمة التاريخية (التكلفة)</div>
           <div class="kpi-value">${fmt(totalCost)} ر.س</div>
-          <div class="kpi-sub">شامل الأسهم السعودية والأمريكية والذهب والصناديق</div>
+          <div class="kpi-sub">شامل السعودية والأمريكي والذهب والفضة والصناديق</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">إجمالي القيمة السوقية الحالية</div>
@@ -913,26 +971,6 @@
       `;
 
       const alerts = [];
-      const zajaj = state.holdings.find(h => h.id === 'raj-2150');
-      if (zajaj && (!zajaj.qty || zajaj.qty <= 0)) {
-        alerts.push(`
-          <div class="alert-item alert-warn">
-            <div><strong>تنبيه الراجحي كابيتال:</strong> سهم <strong>زجاج (2150)</strong> بانتظار إدخال الكمية ومتوسط التكلفة لإعادة حساب محفظة الراجحي والإجمالي.</div>
-            <button onclick="openModal('zajajModal')">إدخال بيانات زجاج</button>
-          </div>
-        `);
-      }
-
-      const tsla = state.holdings.find(h => h.id === 'us-tsla');
-      if (tsla && (!tsla.qty || tsla.qty <= 0)) {
-        alerts.push(`
-          <div class="alert-item alert-warn">
-            <div><strong>تنبيه السوق الأمريكي:</strong> سهم <strong>تسلا (TSLA)</strong> مسجّل بتكلفة 395.23$ وبانتظار إدخال عدد الأسهم لإضافته للإجمالي.</div>
-            <button onclick="openModal('tslaModal')">إدخال عدد أسهم تسلا</button>
-          </div>
-        `);
-      }
-
       state.holdings.forEach(h => {
         const st = getTargetStatus(h);
         if (st) {
@@ -946,10 +984,10 @@
 
       document.getElementById('alertsList').innerHTML = alerts.length
         ? alerts.join('')
-        : `<div class="alert-item alert-info"><div>لا توجد تنبيهات نشطة حالياً؛ جميع المحافظ والأهداف مراقبة تلقائياً.</div></div>`;
+        : `<div class="alert-item alert-info"><div>جميع المحافظ والأهداف مراقبة تلقائياً. لتعديل كمية أو تكلفة أي سهم أو صندوق، اضغط على زر <strong>تعديل سهم / صندوق</strong> في الأعلى أو زر <strong>تعديل</strong> في الجدول.</div></div>`;
 
       document.getElementById('lastUpdatedLabel').textContent =
-        state.lastUpdated ? `آخر تحديث للأسعار: ${state.lastUpdated}` : 'آخر تحديث للأسعار: البيانات الشاملة المحدّثة';
+        state.lastUpdated ? `آخر تحديث: ${state.lastUpdated}` : 'آخر تحديث: النسخة الشاملة المحدّثة';
 
       document.getElementById('portfoliosGrid').innerHTML = summaries.map(s => {
         const isUS = s.name === 'السوق الأمريكي';
@@ -1011,7 +1049,7 @@
             <td>${h.portfolio} ${isUSD ? '<span class="badge badge-usd">USD</span>' : ''}</td>
             <td><strong>${h.ticker}</strong></td>
             <td>${h.name}</td>
-            <td>${h.qty > 0 ? fmt(h.qty, qtyDecimals) : '<span class="warn-txt">بانتظار الإدخال</span>'}</td>
+            <td>${h.qty > 0 ? fmt(h.qty, qtyDecimals) : '<span class="warn-txt">0 (اضغط تعديل)</span>'}</td>
             <td>${avgDisplay > 0 ? fmt(avgDisplay, 2) + ' ' + currLabel : '—'}</td>
             <td>${fmt(costSAR)}</td>
             <td>
@@ -1023,6 +1061,7 @@
             <td class="${pct >= 0 ? 'pos' : 'neg'}">${costSAR > 0 ? (pct >= 0 ? '+' : '') + fmt(pct) + '%' : '—'}</td>
             <td>${h.target || '—'}</td>
             <td>${st ? `<span class="badge ${st.type === 'target' ? 'badge-target' : 'badge-near'}">${st.label}</span>` : '<span style="color:var(--muted);font-size:0.78rem">متابعة</span>'}</td>
+            <td><button class="btn-sm" onclick="openEditModal('${h.id}')">تعديل</button></td>
           </tr>
         `;
       }).join('');
@@ -1049,16 +1088,6 @@
     function openModal(id) {
       if (id === 'sheetModal') {
         document.getElementById('sheetUrlInput').value = state.sheetUrl || PUBLISHED_CSV_URL;
-      } else if (id === 'zajajModal') {
-        const z = state.holdings.find(h => h.id === 'raj-2150');
-        document.getElementById('zajajQty').value = z && z.qty ? z.qty : '';
-        document.getElementById('zajajAvg').value = z && z.avgCost ? z.avgCost : '';
-        document.getElementById('zajajPrice').value = z && z.price ? z.price : 36.40;
-      } else if (id === 'tslaModal') {
-        const t = state.holdings.find(h => h.id === 'us-tsla');
-        document.getElementById('tslaQty').value = t && t.qty ? t.qty : '';
-        document.getElementById('tslaAvg').value = t && t.avgCost ? t.avgCost : 395.23;
-        document.getElementById('tslaPrice').value = t && t.price ? t.price : 355.73;
       }
       document.getElementById(id).classList.add('open');
     }
@@ -1067,38 +1096,73 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    function saveZajaj() {
-      const qty = parseFloat(document.getElementById('zajajQty').value) || 0;
-      const avg = parseFloat(document.getElementById('zajajAvg').value) || 0;
-      const price = parseFloat(document.getElementById('zajajPrice').value) || 0;
-      const z = state.holdings.find(h => h.id === 'raj-2150');
-      if (z) {
-        z.qty = qty;
-        z.avgCost = avg;
-        z.price = price;
-        delete z.costOverride;
+    function openEditModal(preselectId) {
+      const sel = document.getElementById('editAssetSelect');
+      sel.innerHTML = state.holdings.map(h =>
+        `<option value="${h.id}">[${h.portfolio}] ${h.name} (${h.ticker})</option>`
+      ).join('');
+      if (preselectId) {
+        sel.value = preselectId;
       }
-      state.lastUpdated = new Date().toLocaleString('ar-SA');
-      saveState();
-      closeModal('zajajModal');
-      renderAll();
+      populateEditForm();
+      openModal('editAssetModal');
     }
 
-    function saveTsla() {
-      const qty = parseFloat(document.getElementById('tslaQty').value) || 0;
-      const avg = parseFloat(document.getElementById('tslaAvg').value) || 0;
-      const price = parseFloat(document.getElementById('tslaPrice').value) || 0;
-      const t = state.holdings.find(h => h.id === 'us-tsla');
-      if (t) {
-        t.qty = qty;
-        t.avgCost = avg;
-        t.price = price;
-        delete t.costOverride;
+    function populateEditForm() {
+      const id = document.getElementById('editAssetSelect').value;
+      const h = state.holdings.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById('editPortfolio').value = h.portfolio;
+      document.getElementById('editCurrency').value = h.currency || 'SAR';
+      document.getElementById('editTicker').value = h.ticker || '';
+      document.getElementById('editName').value = h.name || '';
+      document.getElementById('editQty').value = h.qty !== undefined ? h.qty : 0;
+      document.getElementById('editAvg').value = h.avgCost !== undefined ? h.avgCost : 0;
+      document.getElementById('editCostOverride').value =
+        (typeof h.costOverride === 'number' && isFinite(h.costOverride)) ? h.costOverride : '';
+      document.getElementById('editPrice').value = h.price !== undefined ? h.price : 0;
+      document.getElementById('editTarget').value = h.target || '';
+    }
+
+    function saveEditedAsset() {
+      const id = document.getElementById('editAssetSelect').value;
+      const h = state.holdings.find(x => x.id === id);
+      if (!h) return;
+
+      h.portfolio = document.getElementById('editPortfolio').value;
+      h.currency = document.getElementById('editCurrency').value;
+      h.ticker = document.getElementById('editTicker').value.trim() || h.ticker;
+      h.name = document.getElementById('editName').value.trim() || h.name;
+      h.qty = parseFloat(document.getElementById('editQty').value) || 0;
+      h.avgCost = parseFloat(document.getElementById('editAvg').value) || 0;
+      h.price = parseFloat(document.getElementById('editPrice').value) || 0;
+      h.target = document.getElementById('editTarget').value.trim();
+
+      const rawOverride = document.getElementById('editCostOverride').value.trim();
+      if (rawOverride !== '' && isFinite(parseFloat(rawOverride))) {
+        h.costOverride = parseFloat(rawOverride);
+      } else {
+        delete h.costOverride;
       }
+
       state.lastUpdated = new Date().toLocaleString('ar-SA');
       saveState();
-      closeModal('tslaModal');
+      closeModal('editAssetModal');
       renderAll();
+      document.getElementById('syncText').textContent = `تم حفظ تعديلات: ${h.name}`;
+    }
+
+    function deleteSelectedAsset() {
+      const id = document.getElementById('editAssetSelect').value;
+      const idx = state.holdings.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const removedName = state.holdings[idx].name;
+      state.holdings.splice(idx, 1);
+      state.lastUpdated = new Date().toLocaleString('ar-SA');
+      saveState();
+      closeModal('editAssetModal');
+      renderAll();
+      document.getElementById('syncText').textContent = `تم حذف: ${removedName}`;
     }
 
     function autoCurrencyByPortfolio() {
@@ -1218,4 +1282,24 @@
           if (code && isFinite(price) && price > 0) {
             state.holdings.forEach(h => {
               if (String(h.ticker || '').toUpperCase() === code) {
-                h.price = price
+                h.price = price;
+                count++;
+              }
+            });
+          }
+        }
+      });
+      if (count > 0) {
+        state.lastUpdated = new Date().toLocaleString('ar-SA');
+        saveState();
+        renderAll();
+        document.getElementById('syncText').textContent = `تم تحديث ${count} أصل عبر اللصق السريع`;
+      }
+      document.getElementById('quickPasteInput').value = '';
+      closeModal('sheetModal');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
