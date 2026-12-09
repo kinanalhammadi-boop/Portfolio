@@ -40,7 +40,7 @@
     }
 
     .container {
-      max-width: 1380px;
+      max-width: 1420px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -95,16 +95,16 @@
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     button {
       font-family: 'Cairo', sans-serif;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       cursor: pointer;
       background: var(--surface);
       color: var(--text);
@@ -127,6 +127,13 @@
     }
     .btn-accent:hover { background: #164982; }
 
+    .btn-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #fcd34d;
+    }
+    .btn-warn:hover { background: #fef3c7; }
+
     .btn-danger {
       background: var(--danger-soft);
       color: var(--danger);
@@ -135,8 +142,8 @@
     .btn-danger:hover { background: #fee2e2; }
 
     .btn-sm {
-      padding: 4px 10px;
-      font-size: 0.78rem;
+      padding: 4px 9px;
+      font-size: 0.76rem;
       border-radius: 8px;
     }
 
@@ -163,7 +170,7 @@
     }
 
     .kpi-value {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
     }
 
@@ -227,7 +234,7 @@
 
     .portfolios-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
       gap: 16px;
       margin-bottom: 22px;
     }
@@ -271,13 +278,13 @@
 
     .m-box span {
       display: block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-weight: 700;
     }
 
     .m-box strong {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 800;
     }
 
@@ -336,7 +343,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     th {
@@ -344,13 +351,13 @@
       color: var(--text);
       font-weight: 800;
       text-align: right;
-      padding: 11px 10px;
+      padding: 10px 9px;
       border-bottom: 2px solid var(--border);
       white-space: nowrap;
     }
 
     td {
-      padding: 10px;
+      padding: 9px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -358,7 +365,7 @@
     tr:hover td { background: #f9fbfd; }
 
     .price-input {
-      width: 86px;
+      width: 82px;
       font-family: 'Cairo', sans-serif;
       padding: 4px 6px;
       border: 1px solid #cbd5e1;
@@ -392,6 +399,24 @@
       color: var(--accent);
       border: 1px solid #bfdbfe;
       margin-right: 4px;
+    }
+
+    .log-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .log-row {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .rules-box {
@@ -434,7 +459,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      max-width: 660px;
+      max-width: 680px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -468,6 +493,14 @@
       font-size: 0.86rem;
     }
 
+    .helper-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
     .modal-footer {
       display: flex;
       justify-content: space-between;
@@ -489,7 +522,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>بوابة المحافظ الاستثمارية الشاملة</h1>
-        <p>تداول السعودية • السوق الأمريكي (USD/SAR) • محفظة الذهب والفضة • الصناديق الاستثمارية</p>
+        <p>تداول السعودية • السوق الأمريكي (USD/SAR) • الذهب والفضة • الصناديق الاستثمارية</p>
         <div class="sync-status" id="syncStatus">
           <span class="dot"></span>
           <span id="syncText">جاهز — سعر الصرف المعتمد للدولار: 3.75 ر.س</span>
@@ -497,10 +530,12 @@
       </div>
       <div class="actions">
         <button class="btn-primary" onclick="syncFromGoogleSheet()">مزامنة Google Sheets</button>
-        <button class="btn-accent" onclick="openModal('sheetModal')">لصق سريع / إعدادات الشيت</button>
+        <button class="btn-accent" onclick="openModal('sheetModal')">لصق سريع / الشيت</button>
+        <button class="btn-warn" onclick="openSellModal()">تسجيل بيع أسهم</button>
+        <button onclick="openDividendModal()">+ توزيعات / أسهم مجانية</button>
         <button onclick="openEditModal()">تعديل سهم / صندوق</button>
         <button onclick="openModal('addStockModal')">+ إضافة أصل</button>
-        <button onclick="resetToDefault()">استعادة البيانات الأصلية</button>
+        <button onclick="resetToDefault()">استعادة الأصل</button>
       </div>
     </div>
 
@@ -508,10 +543,11 @@
 
     <div class="alerts-box">
       <div class="alerts-header">
-        <h2>تنبيهات التخارج والمتابعة الفورية</h2>
+        <h2>تنبيهات التخارج وسجل العمليات الفعلية (البيع والتوزيعات)</h2>
         <span style="font-size:0.82rem;color:var(--muted)" id="lastUpdatedLabel">آخر تحديث: —</span>
       </div>
       <div id="alertsList"></div>
+      <div class="log-list" id="activityLogList"></div>
     </div>
 
     <div class="portfolios-grid" id="portfoliosGrid"></div>
@@ -539,14 +575,14 @@
               <th>الأصل / السهم / الصندوق</th>
               <th>الكمية / الوحدات</th>
               <th>متوسط التكلفة</th>
-              <th>قيمة التكلفة (ر.س)</th>
+              <th>التكلفة الأصلية (ر.س)</th>
               <th>السعر الحالي</th>
               <th>القيمة الحالية (ر.س)</th>
               <th>الربح / الخسارة السعرية (ر.س)</th>
               <th>التغير %</th>
               <th>هدف التخارج</th>
               <th>الحالة</th>
-              <th>إجراء</th>
+              <th>إجراءات</th>
             </tr>
           </thead>
           <tbody id="holdingsBody"></tbody>
@@ -555,13 +591,12 @@
     </div>
 
     <div class="rules-box">
-      <h3>قواعد المتابعة المعتمدة</h3>
+      <h3>قواعد المتابعة والمحاسبة المعتمدة</h3>
       <ul>
-        <li>الاحتفاظ بمتوسطات التكلفة التاريخية وعدم تغييرها عند تحديث السوق إلا عبر نافذة التعديل اليدوي.</li>
-        <li>تحويل أصول السوق الأمريكي المقومة بالدولار ($) تلقائياً إلى الريال السعودي (× 3.75) لتوحيد الإجمالي.</li>
-        <li>تحديث أسعار السوق عبر المزامنة مع Google Sheets أو اللصق السريع أو التعديل المباشر في الجدول.</li>
-        <li>فصل الربح والخسارة السعرية غير المحققة عن التوزيعات والعوائد المحققة.</li>
-        <li>استخدام زر <strong>تعديل سهم / صندوق</strong> لتحديث كميات أو تكاليف أي سهم أو صندوق استثماري أو معدن في أي وقت.</li>
+        <li><strong>التكلفة الأصلية للمحفظة:</strong> تُحسب للأصول المتبقية بعد خصم تكلفة الأسهم المبيعة فعلياً أو إضافة أسهم المنحة.</li>
+        <li><strong>الربح أو الخسارة المحققة الفعلية:</strong> تُحسب من عمليات البيع الفعلي <code>(سعر البيع − متوسط التكلفة) × الكمية المباعة</code> مضافاً إليها التوزيعات المحققة ومخصوماً منها خسائر الشطب.</li>
+        <li><strong>الربح أو الخسارة السعرية غير المحققة:</strong> تُحسب للأصول القائمة حالياً <code>القيمة السوقية − التكلفة الأصلية المتبقية</code>.</li>
+        <li><strong>توحيد العملات:</strong> أصول السوق الأمريكي المقومة بالدولار ($) تُحوّل تلقائياً إلى الريال السعودي (× 3.75).</li>
       </ul>
     </div>
   </div>
@@ -575,8 +610,8 @@
         <input type="text" id="sheetUrlInput" />
       </div>
       <div class="form-group" style="margin-top:12px">
-        <label>لصق سريع لأسعار الأصول (الرمز والسعر في كل سطر — بالريال للسعودي/المعادن/الصناديق وبالدولار للأمريكي)</label>
-        <textarea id="quickPasteInput" rows="5" placeholder="مثال:&#10;1020 11.10&#10;AMD 434.53&#10;TSLA 355.73&#10;GOLD24 471.00&#10;SILVER 5650.00"></textarea>
+        <label>لصق سريع لأسعار الأصول (الرمز والسعر في كل سطر)</label>
+        <textarea id="quickPasteInput" rows="5" placeholder="مثال:&#10;1020 11.10&#10;AMD 434.53&#10;TSLA 355.73&#10;GOLD24 471.00"></textarea>
       </div>
       <div class="modal-footer">
         <div></div>
@@ -584,6 +619,95 @@
           <button onclick="closeModal('sheetModal')">إغلاق</button>
           <button class="btn-accent" onclick="applyQuickPaste()">تطبيق اللصق السريع</button>
           <button class="btn-primary" onclick="saveAndSyncSheet()">حفظ ومزامنة الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل عملية بيع أسهم -->
+  <div class="modal-backdrop" id="sellModal">
+    <div class="modal">
+      <h3>تسجيل عملية بيع أسهم / وحدات</h3>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>اختر السهم أو الأصل المراد بيعه</label>
+        <select id="sellAssetSelect" onchange="updateSellPreview()"></select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>عدد الأسهم / الوحدات المباعة</label>
+          <input type="number" id="sellQty" step="0.0001" oninput="updateSellPreview()" placeholder="مثال: 100" />
+        </div>
+        <div class="form-group">
+          <label>سعر البيع للوحدة (بعملة الأصل)</label>
+          <input type="number" id="sellPrice" step="0.0001" oninput="updateSellPreview()" placeholder="مثال: 95.00" />
+        </div>
+      </div>
+      <div class="helper-box" id="sellPreviewBox">أدخل عدد الأسهم وسعر البيع لمعاينة الربح أو الخسارة المحققة الفعلية.</div>
+      <div class="modal-footer">
+        <div></div>
+        <div class="modal-footer-right">
+          <button onclick="closeModal('sellModal')">إلغاء</button>
+          <button class="btn-primary" onclick="executeSell()">تأكيد البيع وحفظ النتيجة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة توزيعات نقدية أو توزيعات أسهم (منحة) -->
+  <div class="modal-backdrop" id="dividendModal">
+    <div class="modal">
+      <h3>إضافة توزيعات نقدية أو توزيعات أسهم (منحة)</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>نوع التوزيع</label>
+          <select id="divType" onchange="toggleDividendFields()">
+            <option value="cash">توزيعات نقدية (ر.س)</option>
+            <option value="bonus_shares">توزيعات أسهم / منحة (إضافة أسهم)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المحفظة</label>
+          <select id="divPortfolio" onchange="populateBonusStockOptions()">
+            <option value="الأهلي كابيتال">الأهلي كابيتال</option>
+            <option value="دراية المالية">دراية المالية</option>
+            <option value="الراجحي كابيتال">الراجحي كابيتال</option>
+            <option value="السوق الأمريكي">السوق الأمريكي</option>
+            <option value="الذهب والفضة">الذهب والفضة</option>
+            <option value="الصناديق الاستثمارية">الصناديق الاستثمارية</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cashDivFields" class="form-grid">
+        <div class="form-group">
+          <label>مبلغ التوزيعات النقدية (ر.س)</label>
+          <input type="number" id="divCashAmount" step="0.01" placeholder="مثال: 1250.00" />
+        </div>
+        <div class="form-group">
+          <label>ملاحظة / اسم السهم أو الصندوق (اختياري)</label>
+          <input type="text" id="divCashNote" placeholder="مثال: توزيعات أرامكو أو الراجحي" />
+        </div>
+      </div>
+
+      <div id="bonusShareFields" style="display:none">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>السهم المستفيد من المنحة</label>
+            <select id="bonusStockSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>عدد الأسهم المضافة (أسهم المنحة)</label>
+            <input type="number" id="bonusQty" step="0.0001" placeholder="مثال: 100" />
+          </div>
+        </div>
+        <div class="helper-box">عند إضافة أسهم منحة، تزداد الكمية ويبقى إجمالي التكلفة التاريخية كما هو فينخفض متوسط التكلفة تلقائياً.</div>
+      </div>
+
+      <div class="modal-footer">
+        <div></div>
+        <div class="modal-footer-right">
+          <button onclick="closeModal('dividendModal')">إلغاء</button>
+          <button class="btn-primary" onclick="saveDividendOrBonus()">حفظ التوزيعات</button>
         </div>
       </div>
     </div>
@@ -633,7 +757,7 @@
           <input type="number" id="editAvg" step="0.0001" />
         </div>
         <div class="form-group">
-          <label>إجمالي التكلفة المباشرة (اختياري — اتركه فارغاً ليُحسب تلقائياً من الكمية × المتوسط)</label>
+          <label>إجمالي التكلفة الأصلية المباشرة (اختياري)</label>
           <input type="number" id="editCostOverride" step="0.01" placeholder="تلقائي" />
         </div>
         <div class="form-group">
@@ -715,7 +839,7 @@
 
   <script>
     const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSF40-5IHmSJqRV2ImOVUdqHb5zx43qXpKsZbO7FSKlnWYosX2lJeEuNzWF9WozThWt9tszTMOzw65u/pub?output=csv';
-    const STORAGE_KEY = 'tadawul_portfolios_clean_v4';
+    const STORAGE_KEY = 'tadawul_portfolios_clean_v5';
     const USD_TO_SAR = 3.75;
     const PORTFOLIO_ORDER = [
       'الأهلي كابيتال',
@@ -726,8 +850,7 @@
       'الصناديق الاستثمارية'
     ];
 
-    // تنظيف أي مفاتيح قديمة في المتصفح لضمان ظهور التحديثات الجديدة
-    ['tadawul_portfolios_clean_v1', 'tadawul_portfolios_clean_v2', 'tadawul_portfolios_clean_v3'].forEach(k => {
+    ['tadawul_portfolios_clean_v1', 'tadawul_portfolios_clean_v2', 'tadawul_portfolios_clean_v3', 'tadawul_portfolios_clean_v4'].forEach(k => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
 
@@ -735,39 +858,45 @@
       return {
         sheetUrl: PUBLISHED_CSV_URL,
         lastUpdated: null,
+        activityLogs: [],
         portfoliosMeta: {
           'الأهلي كابيتال': {
             cash: 2622.50,
             dividendsStocks: 52525.28,
             dividendsSukuk: 9501.25,
+            realizedSalePnL: 0,
             realizedLoss: 0,
-            notes: 'توزيعات الأسهم: 52,525.28 ر.س (منها سال 967.50، أرامكو 1,187، جرير 457) + عوائد صكوك الأهلي: 9,501.25 ر.س | النقد الكلي: 2,622.50 ر.س.'
+            notes: 'توزيعات الأسهم: 52,525.28 ر.س + عوائد صكوك الأهلي: 9,501.25 ر.س | النقد الكلي: 2,622.50 ر.س.'
           },
           'دراية المالية': {
             cash: 0,
             dividendsStocks: 23042.90,
             dividendsSukuk: 0,
+            realizedSalePnL: 0,
             realizedLoss: 20000.00,
-            notes: 'رقم المحفظة: 1029536 | توزيعات دراية (2021–2026): 23,042.90 ر.س | خسارة محققة إضافية نحو 20,000 ر.س بسبب شطب شركة.'
+            notes: 'رقم المحفظة: 1029536 | توزيعات دراية (2021–2026): 23,042.90 ر.س | خسارة شطب شركة: 20,000 ر.س.'
           },
           'الراجحي كابيتال': {
             cash: 0,
             dividendsStocks: 2832.70,
             dividendsSukuk: 0,
+            realizedSalePnL: 0,
             realizedLoss: 0,
-            notes: 'توزيعات الراجحي: 2,832.70 ر.س (منها زجاج 103.50 ر.س) | يمكنك تعديل كمية وتكلفة زجاج من زر "تعديل سهم / صندوق".'
+            notes: 'توزيعات الراجحي: 2,832.70 ر.س (منها زجاج 103.50 ر.س).'
           },
           'السوق الأمريكي': {
             cash: 0,
             dividendsStocks: 0,
             dividendsSukuk: 0,
+            realizedSalePnL: 0,
             realizedLoss: 0,
-            notes: 'الأسعار والتكاليف مقومة بالدولار ($) وتُحوّل تلقائياً إلى الريال السعودي بسعر صرف 3.75 ر.س | تشمل AMD و Tesla.'
+            notes: 'الأسعار والتكاليف مقومة بالدولار ($) وتُحوّل تلقائياً إلى الريال السعودي بسعر صرف 3.75 ر.س.'
           },
           'الذهب والفضة': {
             cash: 0,
             dividendsStocks: 0,
             dividendsSukuk: 0,
+            realizedSalePnL: 0,
             realizedLoss: 0,
             notes: 'الذهب: 630 غرام (40غ بتكلفة 18,132 ر.س + 590غ بتكلفة 100,000 ر.س) | الفضة: 1 كغ بتكلفة 5,500 ر.س.'
           },
@@ -775,8 +904,9 @@
             cash: 0,
             dividendsStocks: 0,
             dividendsSukuk: 0,
+            realizedSalePnL: 0,
             realizedLoss: 0,
-            notes: 'تشمل صندوق الراجحي للتوزيعات الشهرية (333.71 وحدة)، صندوق الراجحي للبتروكيماويات (1,000 وحدة)، وصندوق دراهم (8,505 ر.س).'
+            notes: 'صندوق الراجحي للتوزيعات الشهرية، صندوق الراجحي للبتروكيماويات، وصندوق دراهم.'
           }
         },
         holdings: [
@@ -840,17 +970,22 @@
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.holdings)) return def;
 
-        // دمج آمن يضمن عدم فقدان أي أصل أو محفظة جديدة
         const existingIds = new Set(parsed.holdings.map(h => h.id));
         const mergedHoldings = [...parsed.holdings];
         def.holdings.forEach(item => {
           if (!existingIds.has(item.id)) mergedHoldings.push(item);
         });
 
+        const mergedMeta = {};
+        PORTFOLIO_ORDER.forEach(p => {
+          mergedMeta[p] = Object.assign({}, def.portfoliosMeta[p], (parsed.portfoliosMeta && parsed.portfoliosMeta[p]) || {});
+        });
+
         return {
           sheetUrl: parsed.sheetUrl || def.sheetUrl,
           lastUpdated: parsed.lastUpdated || null,
-          portfoliosMeta: Object.assign({}, def.portfoliosMeta, parsed.portfoliosMeta || {}),
+          activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
+          portfoliosMeta: mergedMeta,
           holdings: mergedHoldings
         };
       } catch (e) {
@@ -869,7 +1004,7 @@
       state = cloneDefault();
       saveState();
       renderAll();
-      document.getElementById('syncText').textContent = 'تمت استعادة جميع البيانات الأصلية بنجاح';
+      document.getElementById('syncText').textContent = 'تمت استعادة البيانات الأصلية بنجاح';
     }
 
     function fmt(num, dec = 2) {
@@ -883,6 +1018,13 @@
 
     function getFxRate(h) {
       return h.currency === 'USD' ? USD_TO_SAR : 1;
+    }
+
+    function getUnitAvgNative(h) {
+      if (typeof h.costOverride === 'number' && isFinite(h.costOverride) && Number(h.qty) > 0) {
+        return h.costOverride / Number(h.qty);
+      }
+      return Number(h.avgCost) || 0;
     }
 
     function getStockCostSAR(h) {
@@ -909,64 +1051,67 @@
 
     function computePortfolioSummary(name) {
       const items = state.holdings.filter(h => h.portfolio === name);
-      const cost = items.reduce((acc, h) => acc + getStockCostSAR(h), 0);
+      const originalCost = items.reduce((acc, h) => acc + getStockCostSAR(h), 0);
       const marketValue = items.reduce((acc, h) => acc + getStockMarketValueSAR(h), 0);
-      const unrealizedPnL = marketValue - cost;
-      const pnlPct = cost > 0 ? (unrealizedPnL / cost) * 100 : 0;
+      const unrealizedPnL = marketValue - originalCost;
+      const pnlPct = originalCost > 0 ? (unrealizedPnL / originalCost) * 100 : 0;
       const meta = state.portfoliosMeta[name] || {};
       const totalDividends = (Number(meta.dividendsStocks) || 0) + (Number(meta.dividendsSukuk) || 0);
+      const realizedSalePnL = Number(meta.realizedSalePnL) || 0;
+      const realizedLoss = Number(meta.realizedLoss) || 0;
+      const actualRealizedPnL = realizedSalePnL + totalDividends - realizedLoss;
+
       return {
         name,
-        cost,
+        originalCost,
         marketValue,
         unrealizedPnL,
         pnlPct,
         totalDividends,
-        realizedLoss: Number(meta.realizedLoss) || 0,
+        realizedSalePnL,
+        realizedLoss,
+        actualRealizedPnL,
         notes: meta.notes || ''
       };
     }
 
     function renderAll() {
       const summaries = PORTFOLIO_ORDER.map(computePortfolioSummary);
-      const totalCost = summaries.reduce((a, s) => a + s.cost, 0);
+      const totalOriginalCost = summaries.reduce((a, s) => a + s.originalCost, 0);
       const totalMarket = summaries.reduce((a, s) => a + s.marketValue, 0);
-      const totalUnrealized = totalMarket - totalCost;
-      const totalPct = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
+      const totalUnrealized = totalMarket - totalOriginalCost;
+      const totalPct = totalOriginalCost > 0 ? (totalUnrealized / totalOriginalCost) * 100 : 0;
       const totalDividends = summaries.reduce((a, s) => a + s.totalDividends, 0);
-      const totalRealizedLoss = summaries.reduce((a, s) => a + s.realizedLoss, 0);
-      const netCombined = totalUnrealized + totalDividends - totalRealizedLoss;
+      const totalSalePnL = summaries.reduce((a, s) => a + s.realizedSalePnL, 0);
+      const totalWriteOffLoss = summaries.reduce((a, s) => a + s.realizedLoss, 0);
+      const totalActualRealized = summaries.reduce((a, s) => a + s.actualRealizedPnL, 0);
+      const netCombined = totalUnrealized + totalActualRealized;
 
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi-card">
-          <div class="kpi-label">إجمالي القيمة التاريخية (التكلفة)</div>
-          <div class="kpi-value">${fmt(totalCost)} ر.س</div>
-          <div class="kpi-sub">شامل السعودية والأمريكي والذهب والفضة والصناديق</div>
+          <div class="kpi-label">التكلفة الأصلية للمحافظ</div>
+          <div class="kpi-value">${fmt(totalOriginalCost)} ر.س</div>
+          <div class="kpi-sub">تكلفة الأصول القائمة حالياً</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">إجمالي القيمة السوقية الحالية</div>
+          <div class="kpi-label">القيمة السوقية الحالية</div>
           <div class="kpi-value">${fmt(totalMarket)} ر.س</div>
           <div class="kpi-sub">مقومة بالريال (USD = 3.75 SAR)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">الربح / الخسارة السعرية غير المحققة</div>
+          <div class="kpi-label">الربح / الخسارة السعرية (غير محققة)</div>
           <div class="kpi-value ${totalUnrealized >= 0 ? 'pos' : 'neg'}">${totalUnrealized >= 0 ? '+' : ''}${fmt(totalUnrealized)} ر.س</div>
           <div class="kpi-sub ${totalPct >= 0 ? 'pos' : 'neg'}">(${totalPct >= 0 ? '+' : ''}${fmt(totalPct)}%)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">إجمالي التوزيعات والعوائد المحققة</div>
-          <div class="kpi-value pos">+${fmt(totalDividends)} ر.س</div>
-          <div class="kpi-sub">أسهم + صكوك الأهلي</div>
+          <div class="kpi-label">الربح / الخسارة المحققة الفعلية</div>
+          <div class="kpi-value ${totalActualRealized >= 0 ? 'pos' : 'neg'}">${totalActualRealized >= 0 ? '+' : ''}${fmt(totalActualRealized)} ر.س</div>
+          <div class="kpi-sub">بيع: ${totalSalePnL >= 0 ? '+' : ''}${fmt(totalSalePnL)} | توزيعات: +${fmt(totalDividends)} | شطب: -${fmt(totalWriteOffLoss)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">خسائر محققة (شطب دراية)</div>
-          <div class="kpi-value neg">-${fmt(totalRealizedLoss)} ر.س</div>
-          <div class="kpi-sub">مفصولة عن الخسارة السعرية</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">صافي الأثر (سعري + توزيعات - شطب)</div>
+          <div class="kpi-label">صافي الأثر الإجمالي</div>
           <div class="kpi-value ${netCombined >= 0 ? 'pos' : 'neg'}">${netCombined >= 0 ? '+' : ''}${fmt(netCombined)} ر.س</div>
-          <div class="kpi-sub">عرض تحليلي شامل</div>
+          <div class="kpi-sub">سعري + محقق فعلي</div>
         </div>
       `;
 
@@ -984,14 +1129,18 @@
 
       document.getElementById('alertsList').innerHTML = alerts.length
         ? alerts.join('')
-        : `<div class="alert-item alert-info"><div>جميع المحافظ والأهداف مراقبة تلقائياً. لتعديل كمية أو تكلفة أي سهم أو صندوق، اضغط على زر <strong>تعديل سهم / صندوق</strong> في الأعلى أو زر <strong>تعديل</strong> في الجدول.</div></div>`;
+        : `<div class="alert-item alert-info"><div>يمكنك تسجيل عمليات البيع الفعلي أو إضافة توزيعات نقدية/أسهم منحة من أزرار الشريط العلوي، ومتابعة التكلفة الأصلية والربح/الخسارة المحققة في كل بطاقة.</div></div>`;
+
+      document.getElementById('activityLogList').innerHTML = state.activityLogs.length
+        ? state.activityLogs.slice(0, 6).map(l => `<div class="log-row"><span>${l.text}</span><span style="color:var(--muted)">${l.date}</span></div>`).join('')
+        : '';
 
       document.getElementById('lastUpdatedLabel').textContent =
-        state.lastUpdated ? `آخر تحديث: ${state.lastUpdated}` : 'آخر تحديث: النسخة الشاملة المحدّثة';
+        state.lastUpdated ? `آخر تحديث: ${state.lastUpdated}` : 'آخر تحديث: النسخة الشاملة v5';
 
       document.getElementById('portfoliosGrid').innerHTML = summaries.map(s => {
         const isUS = s.name === 'السوق الأمريكي';
-        const usdCostSub = isUS ? `<div style="font-size:0.75rem;color:var(--accent)">($${fmt(s.cost / USD_TO_SAR)})</div>` : '';
+        const usdCostSub = isUS ? `<div style="font-size:0.75rem;color:var(--accent)">($${fmt(s.originalCost / USD_TO_SAR)})</div>` : '';
         const usdMvSub = isUS ? `<div style="font-size:0.75rem;color:var(--accent)">($${fmt(s.marketValue / USD_TO_SAR)})</div>` : '';
         return `
           <div class="p-card">
@@ -1003,8 +1152,8 @@
             </div>
             <div class="p-metrics">
               <div class="m-box">
-                <span>القيمة التاريخية (التكلفة)</span>
-                <strong>${fmt(s.cost)} ر.س</strong>
+                <span>التكلفة الأصلية للمحفظة</span>
+                <strong>${fmt(s.originalCost)} ر.س</strong>
                 ${usdCostSub}
               </div>
               <div class="m-box">
@@ -1017,8 +1166,8 @@
                 <strong class="${s.unrealizedPnL >= 0 ? 'pos' : 'neg'}">${s.unrealizedPnL >= 0 ? '+' : ''}${fmt(s.unrealizedPnL)} ر.س</strong>
               </div>
               <div class="m-box">
-                <span>التوزيعات المحققة</span>
-                <strong class="pos">+${fmt(s.totalDividends)} ر.س</strong>
+                <span>الربح / الخسارة المحققة الفعلية</span>
+                <strong class="${s.actualRealizedPnL >= 0 ? 'pos' : 'neg'}">${s.actualRealizedPnL >= 0 ? '+' : ''}${fmt(s.actualRealizedPnL)} ر.س</strong>
               </div>
             </div>
             <div class="p-notes">${s.notes}</div>
@@ -1040,7 +1189,7 @@
         const mvSAR = getStockMarketValueSAR(h);
         const pnlSAR = mvSAR - costSAR;
         const pct = costSAR > 0 ? (pnlSAR / costSAR) * 100 : 0;
-        const avgDisplay = h.qty > 0 ? (costSAR / getFxRate(h)) / h.qty : (h.avgCost || 0);
+        const avgDisplay = getUnitAvgNative(h);
         const st = getTargetStatus(h);
         const qtyDecimals = Number.isInteger(Number(h.qty)) ? 0 : 2;
 
@@ -1049,7 +1198,7 @@
             <td>${h.portfolio} ${isUSD ? '<span class="badge badge-usd">USD</span>' : ''}</td>
             <td><strong>${h.ticker}</strong></td>
             <td>${h.name}</td>
-            <td>${h.qty > 0 ? fmt(h.qty, qtyDecimals) : '<span class="warn-txt">0 (اضغط تعديل)</span>'}</td>
+            <td>${h.qty > 0 ? fmt(h.qty, qtyDecimals) : '<span class="warn-txt">0</span>'}</td>
             <td>${avgDisplay > 0 ? fmt(avgDisplay, 2) + ' ' + currLabel : '—'}</td>
             <td>${fmt(costSAR)}</td>
             <td>
@@ -1061,7 +1210,10 @@
             <td class="${pct >= 0 ? 'pos' : 'neg'}">${costSAR > 0 ? (pct >= 0 ? '+' : '') + fmt(pct) + '%' : '—'}</td>
             <td>${h.target || '—'}</td>
             <td>${st ? `<span class="badge ${st.type === 'target' ? 'badge-target' : 'badge-near'}">${st.label}</span>` : '<span style="color:var(--muted);font-size:0.78rem">متابعة</span>'}</td>
-            <td><button class="btn-sm" onclick="openEditModal('${h.id}')">تعديل</button></td>
+            <td>
+              <button class="btn-sm" onclick="openEditModal('${h.id}')">تعديل</button>
+              <button class="btn-sm btn-warn" onclick="openSellModal('${h.id}')">بيع</button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1094,6 +1246,138 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+    }
+
+    function openSellModal(preselectId) {
+      const sel = document.getElementById('sellAssetSelect');
+      sel.innerHTML = state.holdings
+        .filter(h => Number(h.qty) > 0)
+        .map(h => `<option value="${h.id}">[${h.portfolio}] ${h.name} (${h.ticker}) — المتاح: ${h.qty}</option>`)
+        .join('');
+      if (preselectId && Array.from(sel.options).some(o => o.value === preselectId)) {
+        sel.value = preselectId;
+      }
+      document.getElementById('sellQty').value = '';
+      document.getElementById('sellPrice').value = '';
+      updateSellPreview();
+      openModal('sellModal');
+    }
+
+    function updateSellPreview() {
+      const id = document.getElementById('sellAssetSelect').value;
+      const h = state.holdings.find(x => x.id === id);
+      const qty = parseFloat(document.getElementById('sellQty').value) || 0;
+      const price = parseFloat(document.getElementById('sellPrice').value) || 0;
+      const box = document.getElementById('sellPreviewBox');
+      if (!h) return;
+      const avg = getUnitAvgNative(h);
+      const fx = getFxRate(h);
+      const realizedSAR = (price - avg) * qty * fx;
+      box.innerHTML = `متوسط التكلفة الحالي: <strong>${fmt(avg, 2)} ${h.currency === 'USD' ? '$' : 'ر.س'}</strong> | الربح/الخسارة المحققة المتوقعة من هذه العملية: <strong class="${realizedSAR >= 0 ? 'pos' : 'neg'}">${realizedSAR >= 0 ? '+' : ''}${fmt(realizedSAR)} ر.س</strong>`;
+    }
+
+    function executeSell() {
+      const id = document.getElementById('sellAssetSelect').value;
+      const h = state.holdings.find(x => x.id === id);
+      const sellQty = parseFloat(document.getElementById('sellQty').value);
+      const sellPrice = parseFloat(document.getElementById('sellPrice').value);
+      if (!h || !isFinite(sellQty) || sellQty <= 0 || sellQty > h.qty || !isFinite(sellPrice) || sellPrice < 0) return;
+
+      const avgNative = getUnitAvgNative(h);
+      const fx = getFxRate(h);
+      const realizedSAR = (sellPrice - avgNative) * sellQty * fx;
+
+      // تحديث الكمية والتكلفة الأصلية المتبقية
+      const remainingQty = Math.max(0, Number(h.qty) - sellQty);
+      h.qty = remainingQty;
+      h.avgCost = avgNative;
+      h.costOverride = remainingQty * avgNative;
+
+      if (!state.portfoliosMeta[h.portfolio]) {
+        state.portfoliosMeta[h.portfolio] = { cash: 0, dividendsStocks: 0, dividendsSukuk: 0, realizedSalePnL: 0, realizedLoss: 0, notes: '' };
+      }
+      state.portfoliosMeta[h.portfolio].realizedSalePnL = (Number(state.portfoliosMeta[h.portfolio].realizedSalePnL) || 0) + realizedSAR;
+
+      const nowStr = new Date().toLocaleString('ar-SA');
+      state.lastUpdated = nowStr;
+      state.activityLogs.unshift({
+        date: nowStr,
+        text: `بيع ${sellQty} من ${h.name} (${h.portfolio}) بسعر ${sellPrice} ${h.currency === 'USD' ? '$' : 'ر.س'} — أثر محقق: ${realizedSAR >= 0 ? '+' : ''}${fmt(realizedSAR)} ر.س`
+      });
+
+      saveState();
+      closeModal('sellModal');
+      renderAll();
+      document.getElementById('syncText').textContent = `تم تسجيل بيع ${h.name} (${realizedSAR >= 0 ? '+' : ''}${fmt(realizedSAR)} ر.س)`;
+    }
+
+    function openDividendModal() {
+      document.getElementById('divType').value = 'cash';
+      document.getElementById('divCashAmount').value = '';
+      document.getElementById('divCashNote').value = '';
+      document.getElementById('bonusQty').value = '';
+      toggleDividendFields();
+      populateBonusStockOptions();
+      openModal('dividendModal');
+    }
+
+    function toggleDividendFields() {
+      const t = document.getElementById('divType').value;
+      document.getElementById('cashDivFields').style.display = t === 'cash' ? 'grid' : 'none';
+      document.getElementById('bonusShareFields').style.display = t === 'bonus_shares' ? 'block' : 'none';
+    }
+
+    function populateBonusStockOptions() {
+      const p = document.getElementById('divPortfolio').value;
+      const sel = document.getElementById('bonusStockSelect');
+      const list = state.holdings.filter(h => h.portfolio === p);
+      sel.innerHTML = list.map(h => `<option value="${h.id}">${h.name} (${h.ticker}) — الحالي: ${h.qty}</option>`).join('');
+    }
+
+    function saveDividendOrBonus() {
+      const type = document.getElementById('divType').value;
+      const portfolio = document.getElementById('divPortfolio').value;
+      const nowStr = new Date().toLocaleString('ar-SA');
+
+      if (!state.portfoliosMeta[portfolio]) {
+        state.portfoliosMeta[portfolio] = { cash: 0, dividendsStocks: 0, dividendsSukuk: 0, realizedSalePnL: 0, realizedLoss: 0, notes: '' };
+      }
+
+      if (type === 'cash') {
+        const amt = parseFloat(document.getElementById('divCashAmount').value);
+        const note = document.getElementById('divCashNote').value.trim();
+        if (!isFinite(amt) || amt <= 0) return;
+        state.portfoliosMeta[portfolio].dividendsStocks = (Number(state.portfoliosMeta[portfolio].dividendsStocks) || 0) + amt;
+        state.lastUpdated = nowStr;
+        state.activityLogs.unshift({
+          date: nowStr,
+          text: `توزيعات نقدية (+${fmt(amt)} ر.س) في ${portfolio}${note ? ' — ' + note : ''}`
+        });
+      } else {
+        const stockId = document.getElementById('bonusStockSelect').value;
+        const bQty = parseFloat(document.getElementById('bonusQty').value);
+        const h = state.holdings.find(x => x.id === stockId);
+        if (!h || !isFinite(bQty) || bQty <= 0) return;
+
+        const currentTotalCostNative = typeof h.costOverride === 'number'
+          ? Number(h.costOverride)
+          : (Number(h.qty) || 0) * (Number(h.avgCost) || 0);
+        const newTotalQty = (Number(h.qty) || 0) + bQty;
+        h.qty = newTotalQty;
+        h.costOverride = currentTotalCostNative;
+        h.avgCost = newTotalQty > 0 ? currentTotalCostNative / newTotalQty : 0;
+
+        state.lastUpdated = nowStr;
+        state.activityLogs.unshift({
+          date: nowStr,
+          text: `توزيعات أسهم منحة (+${bQty} سهم) في ${h.name} (${portfolio})`
+        });
+      }
+
+      saveState();
+      closeModal('dividendModal');
+      renderAll();
+      document.getElementById('syncText').textContent = 'تم حفظ التوزيعات وتحديث الحسابات';
     }
 
     function openEditModal(preselectId) {
