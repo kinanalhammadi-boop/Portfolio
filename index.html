@@ -40,7 +40,7 @@
     }
 
     .container {
-      max-width: 1420px;
+      max-width: 1460px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -72,17 +72,35 @@
       color: var(--muted);
     }
 
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
     .sync-status {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       background: var(--primary-soft);
       color: var(--primary);
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      margin-top: 6px;
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
     }
 
     .dot {
@@ -401,6 +419,25 @@
       margin-right: 4px;
     }
 
+    .pct-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      direction: ltr;
+    }
+    .pct-pos {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+    .pct-neg {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
     .log-list {
       margin-top: 10px;
       display: grid;
@@ -523,18 +560,22 @@
       <div class="brand">
         <h1>بوابة المحافظ الاستثمارية الشاملة</h1>
         <p>تداول السعودية • السوق الأمريكي (USD/SAR) • الذهب والفضة • الصناديق الاستثمارية</p>
-        <div class="sync-status" id="syncStatus">
-          <span class="dot"></span>
-          <span id="syncText">جاهز — سعر الصرف المعتمد للدولار: 3.75 ر.س</span>
+        <div class="status-row">
+          <div class="sync-status" id="syncStatus">
+            <span class="dot"></span>
+            <span id="syncText">جاهز — تحديث أسعار السوق تلقائي كل 5 دقائق</span>
+          </div>
+          <div class="lock-badge">الأسعار التاريخية والتكاليف محمية ومقفلة ضد الاستبدال</div>
         </div>
       </div>
       <div class="actions">
-        <button class="btn-primary" onclick="syncFromGoogleSheet()">مزامنة Google Sheets</button>
+        <button class="btn-primary" onclick="syncFromGoogleSheet(false)">تحديث أسعار السوق الآن</button>
         <button class="btn-accent" onclick="openModal('sheetModal')">لصق سريع / الشيت</button>
         <button class="btn-warn" onclick="openSellModal()">تسجيل بيع أسهم</button>
         <button onclick="openDividendModal()">+ توزيعات / أسهم مجانية</button>
         <button onclick="openEditModal()">تعديل سهم / صندوق</button>
         <button onclick="openModal('addStockModal')">+ إضافة أصل</button>
+        <button onclick="exportBackup()">حفظ نسخة احتياطية</button>
         <button onclick="resetToDefault()">استعادة الأصل</button>
       </div>
     </div>
@@ -544,7 +585,7 @@
     <div class="alerts-box">
       <div class="alerts-header">
         <h2>تنبيهات التخارج وسجل العمليات الفعلية (البيع والتوزيعات)</h2>
-        <span style="font-size:0.82rem;color:var(--muted)" id="lastUpdatedLabel">آخر تحديث: —</span>
+        <span style="font-size:0.82rem;color:var(--muted)" id="lastUpdatedLabel">آخر تحديث للأسعار: —</span>
       </div>
       <div id="alertsList"></div>
       <div class="log-list" id="activityLogList"></div>
@@ -574,15 +615,15 @@
               <th>الرمز</th>
               <th>الأصل / السهم / الصندوق</th>
               <th>الكمية / الوحدات</th>
-              <th>متوسط التكلفة</th>
+              <th>متوسط التكلفة (محفوظ)</th>
               <th>التكلفة الأصلية (ر.س)</th>
-              <th>السعر الحالي</th>
+              <th>السعر الحالي (السوق)</th>
               <th>القيمة الحالية (ر.س)</th>
               <th>الربح / الخسارة السعرية (ر.س)</th>
-              <th>التغير %</th>
               <th>هدف التخارج</th>
               <th>الحالة</th>
               <th>إجراءات</th>
+              <th>نسبة الربح / الخسارة %</th>
             </tr>
           </thead>
           <tbody id="holdingsBody"></tbody>
@@ -593,10 +634,10 @@
     <div class="rules-box">
       <h3>قواعد المتابعة والمحاسبة المعتمدة</h3>
       <ul>
-        <li><strong>التكلفة الأصلية للمحفظة:</strong> تُحسب للأصول المتبقية بعد خصم تكلفة الأسهم المبيعة فعلياً أو إضافة أسهم المنحة.</li>
-        <li><strong>الربح أو الخسارة المحققة الفعلية:</strong> تُحسب من عمليات البيع الفعلي <code>(سعر البيع − متوسط التكلفة) × الكمية المباعة</code> مضافاً إليها التوزيعات المحققة ومخصوماً منها خسائر الشطب.</li>
-        <li><strong>الربح أو الخسارة السعرية غير المحققة:</strong> تُحسب للأصول القائمة حالياً <code>القيمة السوقية − التكلفة الأصلية المتبقية</code>.</li>
-        <li><strong>توحيد العملات:</strong> أصول السوق الأمريكي المقومة بالدولار ($) تُحوّل تلقائياً إلى الريال السعودي (× 3.75).</li>
+        <li><strong>فصل الأسعار التاريخية عن السوق:</strong> مزامنة Google Sheets تُحدّث عمود <em>السعر الحالي (السوق)</em> فقط؛ وتبقى <em>متوسطات التكلفة والتكلفة الأصلية</em> محفوظة دون تغيير إلا عند تعديلها يدوياً أو تسجيل بيع/منحة.</li>
+        <li><strong>التحديث التلقائي:</strong> تتزامن أسعار السوق تلقائياً عند فتح البوابة وكل 5 دقائق، مع إمكانية التحديث الفوري عبر زر <em>تحديث أسعار السوق الآن</em>.</li>
+        <li><strong>نسبة الربح / الخسارة %:</strong> تُحسب لكل سهم/أصل بالمعادلة <code>(القيمة الحالية − التكلفة الأصلية) ÷ التكلفة الأصلية × 100</code>.</li>
+        <li><strong>توحيد العملات:</strong> أصول السوق الأمريكي المقومة بالدولار (\$) تُحوّل تلقائياً إلى الريال السعودي (× 3.75).</li>
       </ul>
     </div>
   </div>
@@ -606,12 +647,16 @@
     <div class="modal">
       <h3>تحديث الأسعار وإعدادات Google Sheets</h3>
       <div class="form-group">
-        <label>رابط CSV المنشور من Google Sheets</label>
+        <label>رابط CSV المنشور من Google Sheets (يُحدّث أسعار السوق فقط ويُبقي التكاليف التاريخية محفوظة)</label>
         <input type="text" id="sheetUrlInput" />
       </div>
       <div class="form-group" style="margin-top:12px">
-        <label>لصق سريع لأسعار الأصول (الرمز والسعر في كل سطر)</label>
-        <textarea id="quickPasteInput" rows="5" placeholder="مثال:&#10;1020 11.10&#10;AMD 434.53&#10;TSLA 355.73&#10;GOLD24 471.00"></textarea>
+        <label>لصق سريع لأسعار السوق (الرمز والسعر في كل سطر)</label>
+        <textarea id="quickPasteInput" rows="5" placeholder="مثال:&#10;1020 10.80&#10;2222 26.74&#10;AMD 434.53&#10;GOLD24 471.00"></textarea>
+      </div>
+      <div class="form-group" style="margin-top:12px">
+        <label>استعادة نسخة احتياطية محفوظة (JSON)</label>
+        <input type="file" id="importBackupFile" accept=".json" onchange="importBackup(event)" />
       </div>
       <div class="modal-footer">
         <div></div>
@@ -716,7 +761,7 @@
   <!-- نافذة تعديل أي سهم أو صندوق أو أصل -->
   <div class="modal-backdrop" id="editAssetModal">
     <div class="modal">
-      <h3>تعديل بيانات سهم / صندوق / أصل (الكميات والتكاليف)</h3>
+      <h3>تعديل بيانات سهم / صندوق / أصل (الكميات والتكاليف التاريخية)</h3>
       <div class="form-group" style="margin-bottom:14px">
         <label>اختر الأصل المراد تعديله</label>
         <select id="editAssetSelect" onchange="populateEditForm()"></select>
@@ -750,18 +795,18 @@
         </div>
         <div class="form-group">
           <label>الكمية / الوحدات / الوزن</label>
-          <input type="number" id="editQty" step="0.0001" />
+          <input type="number" id="editQty" step="0.0001" oninput="syncEditCostFields('qty')" />
         </div>
         <div class="form-group">
-          <label>متوسط التكلفة للوحدة (بعملة الأصل)</label>
-          <input type="number" id="editAvg" step="0.0001" />
+          <label>متوسط التكلفة التاريخي للوحدة</label>
+          <input type="number" id="editAvg" step="0.0001" oninput="syncEditCostFields('avg')" />
         </div>
         <div class="form-group">
-          <label>إجمالي التكلفة الأصلية المباشرة (اختياري)</label>
-          <input type="number" id="editCostOverride" step="0.01" placeholder="تلقائي" />
+          <label>إجمالي التكلفة التاريخية الأصلية</label>
+          <input type="number" id="editCostOverride" step="0.01" oninput="syncEditCostFields('total')" />
         </div>
         <div class="form-group">
-          <label>السعر الحالي للوحدة (بعملة الأصل)</label>
+          <label>السعر الحالي (يتحدث أيضاً من السوق)</label>
           <input type="number" id="editPrice" step="0.0001" />
         </div>
         <div class="form-group">
@@ -773,7 +818,7 @@
         <button class="btn-danger" onclick="deleteSelectedAsset()">حذف هذا الأصل</button>
         <div class="modal-footer-right">
           <button onclick="closeModal('editAssetModal')">إلغاء</button>
-          <button class="btn-primary" onclick="saveEditedAsset()">حفظ التعديلات</button>
+          <button class="btn-primary" onclick="saveEditedAsset()">حفظ التكلفة التاريخية</button>
         </div>
       </div>
     </div>
@@ -815,11 +860,11 @@
           <input type="number" id="newQty" step="0.0001" />
         </div>
         <div class="form-group">
-          <label>متوسط التكلفة للوحدة (بعملة الأصل)</label>
+          <label>متوسط التكلفة التاريخي للوحدة</label>
           <input type="number" id="newAvg" step="0.0001" />
         </div>
         <div class="form-group">
-          <label>السعر الحالي للوحدة (بعملة الأصل)</label>
+          <label>السعر الحالي للوحدة</label>
           <input type="number" id="newPrice" step="0.0001" />
         </div>
         <div class="form-group">
@@ -839,7 +884,7 @@
 
   <script>
     const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSF40-5IHmSJqRV2ImOVUdqHb5zx43qXpKsZbO7FSKlnWYosX2lJeEuNzWF9WozThWt9tszTMOzw65u/pub?output=csv';
-    const STORAGE_KEY = 'tadawul_portfolios_clean_v5';
+    const STORAGE_KEY = 'tadawul_portfolios_clean_v6';
     const USD_TO_SAR = 3.75;
     const PORTFOLIO_ORDER = [
       'الأهلي كابيتال',
@@ -849,10 +894,6 @@
       'الذهب والفضة',
       'الصناديق الاستثمارية'
     ];
-
-    ['tadawul_portfolios_clean_v1', 'tadawul_portfolios_clean_v2', 'tadawul_portfolios_clean_v3', 'tadawul_portfolios_clean_v4'].forEach(k => {
-      try { localStorage.removeItem(k); } catch (e) {}
-    });
 
     function cloneDefault() {
       return {
@@ -890,7 +931,7 @@
             dividendsSukuk: 0,
             realizedSalePnL: 0,
             realizedLoss: 0,
-            notes: 'الأسعار والتكاليف مقومة بالدولار ($) وتُحوّل تلقائياً إلى الريال السعودي بسعر صرف 3.75 ر.س.'
+            notes: 'الأسعار والتكاليف مقومة بالدولار (\$) وتُحوّل تلقائياً إلى الريال السعودي بسعر صرف 3.75 ر.س.'
           },
           'الذهب والفضة': {
             cash: 0,
@@ -911,11 +952,11 @@
         },
         holdings: [
           // الأهلي كابيتال
-          { id: 'ahli-1020', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '1020', name: 'بنك الجزيرة', qty: 3375, avgCost: 12.888059, costOverride: 43497.20, price: 10.92, target: '' },
+          { id: 'ahli-1020', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '1020', name: 'بنك الجزيرة', qty: 3375, avgCost: 12.888059, costOverride: 43497.20, price: 10.80, target: '' },
           { id: 'ahli-1833', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '1833', name: 'الموارد', qty: 600, avgCost: 91.0811, costOverride: 54648.66, price: 83.85, target: '' },
           { id: 'ahli-2040', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '2040', name: 'الخزف السعودي', qty: 1300, avgCost: 32.39423, costOverride: 42112.50, price: 20.53, target: '' },
           { id: 'ahli-2081', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '2081', name: 'الخريف', qty: 200, avgCost: 127.98975, costOverride: 25597.95, price: 80.35, target: '' },
-          { id: 'ahli-2222', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '2222', name: 'أرامكو السعودية', qty: 3500, avgCost: 28.674028, costOverride: 100359.08, price: 26.98, target: '' },
+          { id: 'ahli-2222', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '2222', name: 'أرامكو السعودية', qty: 3500, avgCost: 28.674028, costOverride: 100359.08, price: 26.74, target: '' },
           { id: 'ahli-2381', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '2381', name: 'الحفر العربية', qty: 600, avgCost: 88.39725, costOverride: 53038.35, price: 92.50, target: '100 - 105' },
           { id: 'ahli-3092', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '3092', name: 'أسمنت الرياض', qty: 2000, avgCost: 27.71222, costOverride: 55424.44, price: 18.34, target: '' },
           { id: 'ahli-4190', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '4190', name: 'جرير', qty: 1528, avgCost: 13.318508, costOverride: 20350.68, price: 16.14, target: '17.30 - 18.20' },
@@ -965,7 +1006,7 @@
     function loadState() {
       const def = cloneDefault();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tadawul_portfolios_clean_v5');
         if (!raw) return def;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.holdings)) return def;
@@ -981,13 +1022,15 @@
           mergedMeta[p] = Object.assign({}, def.portfoliosMeta[p], (parsed.portfoliosMeta && parsed.portfoliosMeta[p]) || {});
         });
 
-        return {
+        const finalState = {
           sheetUrl: parsed.sheetUrl || def.sheetUrl,
           lastUpdated: parsed.lastUpdated || null,
           activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
           portfoliosMeta: mergedMeta,
           holdings: mergedHoldings
         };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(finalState));
+        return finalState;
       } catch (e) {
         return def;
       }
@@ -1000,11 +1043,44 @@
     }
 
     function resetToDefault() {
+      if (!confirm('هل أنت متأكد من استعادة البيانات الافتراضية؟ سيتم مسح تعديلاتك اليدوية المحفوظة.')) return;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       state = cloneDefault();
       saveState();
       renderAll();
       document.getElementById('syncText').textContent = 'تمت استعادة البيانات الأصلية بنجاح';
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `portfolios-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('syncText').textContent = 'تم تنزيل ملف النسخة الاحتياطية لتعديلاتك';
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.holdings)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            closeModal('sheetModal');
+            document.getElementById('syncText').textContent = 'تمت استعادة النسخة الاحتياطية بنجاح';
+          }
+        } catch (err) {
+          alert('ملف النسخة الاحتياطية غير صالح');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function fmt(num, dec = 2) {
@@ -1077,513 +1153,4 @@
 
     function renderAll() {
       const summaries = PORTFOLIO_ORDER.map(computePortfolioSummary);
-      const totalOriginalCost = summaries.reduce((a, s) => a + s.originalCost, 0);
-      const totalMarket = summaries.reduce((a, s) => a + s.marketValue, 0);
-      const totalUnrealized = totalMarket - totalOriginalCost;
-      const totalPct = totalOriginalCost > 0 ? (totalUnrealized / totalOriginalCost) * 100 : 0;
-      const totalDividends = summaries.reduce((a, s) => a + s.totalDividends, 0);
-      const totalSalePnL = summaries.reduce((a, s) => a + s.realizedSalePnL, 0);
-      const totalWriteOffLoss = summaries.reduce((a, s) => a + s.realizedLoss, 0);
-      const totalActualRealized = summaries.reduce((a, s) => a + s.actualRealizedPnL, 0);
-      const netCombined = totalUnrealized + totalActualRealized;
-
-      document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">التكلفة الأصلية للمحافظ</div>
-          <div class="kpi-value">${fmt(totalOriginalCost)} ر.س</div>
-          <div class="kpi-sub">تكلفة الأصول القائمة حالياً</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">القيمة السوقية الحالية</div>
-          <div class="kpi-value">${fmt(totalMarket)} ر.س</div>
-          <div class="kpi-sub">مقومة بالريال (USD = 3.75 SAR)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">الربح / الخسارة السعرية (غير محققة)</div>
-          <div class="kpi-value ${totalUnrealized >= 0 ? 'pos' : 'neg'}">${totalUnrealized >= 0 ? '+' : ''}${fmt(totalUnrealized)} ر.س</div>
-          <div class="kpi-sub ${totalPct >= 0 ? 'pos' : 'neg'}">(${totalPct >= 0 ? '+' : ''}${fmt(totalPct)}%)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">الربح / الخسارة المحققة الفعلية</div>
-          <div class="kpi-value ${totalActualRealized >= 0 ? 'pos' : 'neg'}">${totalActualRealized >= 0 ? '+' : ''}${fmt(totalActualRealized)} ر.س</div>
-          <div class="kpi-sub">بيع: ${totalSalePnL >= 0 ? '+' : ''}${fmt(totalSalePnL)} | توزيعات: +${fmt(totalDividends)} | شطب: -${fmt(totalWriteOffLoss)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">صافي الأثر الإجمالي</div>
-          <div class="kpi-value ${netCombined >= 0 ? 'pos' : 'neg'}">${netCombined >= 0 ? '+' : ''}${fmt(netCombined)} ر.س</div>
-          <div class="kpi-sub">سعري + محقق فعلي</div>
-        </div>
-      `;
-
-      const alerts = [];
-      state.holdings.forEach(h => {
-        const st = getTargetStatus(h);
-        if (st) {
-          alerts.push(`
-            <div class="alert-item ${st.type === 'target' ? 'alert-target' : 'alert-info'}">
-              <div><strong>${st.label}:</strong> <strong>${h.name} (${h.ticker})</strong> في ${h.portfolio} — السعر الحالي: <strong>${fmt(h.price)} ${h.currency === 'USD' ? '$' : 'ر.س'}</strong> | هدف التخارج: <strong>${h.target}</strong></div>
-            </div>
-          `);
-        }
-      });
-
-      document.getElementById('alertsList').innerHTML = alerts.length
-        ? alerts.join('')
-        : `<div class="alert-item alert-info"><div>يمكنك تسجيل عمليات البيع الفعلي أو إضافة توزيعات نقدية/أسهم منحة من أزرار الشريط العلوي، ومتابعة التكلفة الأصلية والربح/الخسارة المحققة في كل بطاقة.</div></div>`;
-
-      document.getElementById('activityLogList').innerHTML = state.activityLogs.length
-        ? state.activityLogs.slice(0, 6).map(l => `<div class="log-row"><span>${l.text}</span><span style="color:var(--muted)">${l.date}</span></div>`).join('')
-        : '';
-
-      document.getElementById('lastUpdatedLabel').textContent =
-        state.lastUpdated ? `آخر تحديث: ${state.lastUpdated}` : 'آخر تحديث: النسخة الشاملة v5';
-
-      document.getElementById('portfoliosGrid').innerHTML = summaries.map(s => {
-        const isUS = s.name === 'السوق الأمريكي';
-        const usdCostSub = isUS ? `<div style="font-size:0.75rem;color:var(--accent)">($${fmt(s.originalCost / USD_TO_SAR)})</div>` : '';
-        const usdMvSub = isUS ? `<div style="font-size:0.75rem;color:var(--accent)">($${fmt(s.marketValue / USD_TO_SAR)})</div>` : '';
-        return `
-          <div class="p-card">
-            <div class="p-card-head">
-              <h3>${s.name}</h3>
-              <span class="badge ${s.unrealizedPnL >= 0 ? 'badge-target' : 'badge-near'}">
-                ${s.unrealizedPnL >= 0 ? 'ربح سعري' : 'خسارة سعرية'} ${s.pnlPct >= 0 ? '+' : ''}${fmt(s.pnlPct)}%
-              </span>
-            </div>
-            <div class="p-metrics">
-              <div class="m-box">
-                <span>التكلفة الأصلية للمحفظة</span>
-                <strong>${fmt(s.originalCost)} ر.س</strong>
-                ${usdCostSub}
-              </div>
-              <div class="m-box">
-                <span>القيمة السوقية الحالية</span>
-                <strong>${fmt(s.marketValue)} ر.س</strong>
-                ${usdMvSub}
-              </div>
-              <div class="m-box">
-                <span>الربح / الخسارة السعرية</span>
-                <strong class="${s.unrealizedPnL >= 0 ? 'pos' : 'neg'}">${s.unrealizedPnL >= 0 ? '+' : ''}${fmt(s.unrealizedPnL)} ر.س</strong>
-              </div>
-              <div class="m-box">
-                <span>الربح / الخسارة المحققة الفعلية</span>
-                <strong class="${s.actualRealizedPnL >= 0 ? 'pos' : 'neg'}">${s.actualRealizedPnL >= 0 ? '+' : ''}${fmt(s.actualRealizedPnL)} ر.س</strong>
-              </div>
-            </div>
-            <div class="p-notes">${s.notes}</div>
-          </div>
-        `;
-      }).join('');
-
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const filtered = state.holdings.filter(h => {
-        const matchP = currentFilter === 'ALL' || h.portfolio === currentFilter;
-        const matchQ = !q || h.name.toLowerCase().includes(q) || h.ticker.toLowerCase().includes(q) || h.portfolio.toLowerCase().includes(q);
-        return matchP && matchQ;
-      });
-
-      document.getElementById('holdingsBody').innerHTML = filtered.map(h => {
-        const isUSD = h.currency === 'USD';
-        const currLabel = isUSD ? '$' : 'ر.س';
-        const costSAR = getStockCostSAR(h);
-        const mvSAR = getStockMarketValueSAR(h);
-        const pnlSAR = mvSAR - costSAR;
-        const pct = costSAR > 0 ? (pnlSAR / costSAR) * 100 : 0;
-        const avgDisplay = getUnitAvgNative(h);
-        const st = getTargetStatus(h);
-        const qtyDecimals = Number.isInteger(Number(h.qty)) ? 0 : 2;
-
-        return `
-          <tr>
-            <td>${h.portfolio} ${isUSD ? '<span class="badge badge-usd">USD</span>' : ''}</td>
-            <td><strong>${h.ticker}</strong></td>
-            <td>${h.name}</td>
-            <td>${h.qty > 0 ? fmt(h.qty, qtyDecimals) : '<span class="warn-txt">0</span>'}</td>
-            <td>${avgDisplay > 0 ? fmt(avgDisplay, 2) + ' ' + currLabel : '—'}</td>
-            <td>${fmt(costSAR)}</td>
-            <td>
-              <input type="number" step="0.01" class="price-input" value="${h.price || ''}" onchange="updatePrice('${h.id}', this.value)" />
-              <span style="font-size:0.76rem;color:var(--muted)">${currLabel}</span>
-            </td>
-            <td><strong>${fmt(mvSAR)}</strong></td>
-            <td class="${pnlSAR >= 0 ? 'pos' : 'neg'}"><strong>${pnlSAR >= 0 ? '+' : ''}${fmt(pnlSAR)}</strong></td>
-            <td class="${pct >= 0 ? 'pos' : 'neg'}">${costSAR > 0 ? (pct >= 0 ? '+' : '') + fmt(pct) + '%' : '—'}</td>
-            <td>${h.target || '—'}</td>
-            <td>${st ? `<span class="badge ${st.type === 'target' ? 'badge-target' : 'badge-near'}">${st.label}</span>` : '<span style="color:var(--muted);font-size:0.78rem">متابعة</span>'}</td>
-            <td>
-              <button class="btn-sm" onclick="openEditModal('${h.id}')">تعديل</button>
-              <button class="btn-sm btn-warn" onclick="openSellModal('${h.id}')">بيع</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function setFilter(filter, btn) {
-      currentFilter = filter;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderAll();
-    }
-
-    function updatePrice(id, val) {
-      const p = parseFloat(val);
-      if (!isFinite(p) || p < 0) return;
-      const h = state.holdings.find(x => x.id === id);
-      if (!h) return;
-      h.price = p;
-      state.lastUpdated = new Date().toLocaleString('ar-SA');
-      saveState();
-      renderAll();
-    }
-
-    function openModal(id) {
-      if (id === 'sheetModal') {
-        document.getElementById('sheetUrlInput').value = state.sheetUrl || PUBLISHED_CSV_URL;
-      }
-      document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function openSellModal(preselectId) {
-      const sel = document.getElementById('sellAssetSelect');
-      sel.innerHTML = state.holdings
-        .filter(h => Number(h.qty) > 0)
-        .map(h => `<option value="${h.id}">[${h.portfolio}] ${h.name} (${h.ticker}) — المتاح: ${h.qty}</option>`)
-        .join('');
-      if (preselectId && Array.from(sel.options).some(o => o.value === preselectId)) {
-        sel.value = preselectId;
-      }
-      document.getElementById('sellQty').value = '';
-      document.getElementById('sellPrice').value = '';
-      updateSellPreview();
-      openModal('sellModal');
-    }
-
-    function updateSellPreview() {
-      const id = document.getElementById('sellAssetSelect').value;
-      const h = state.holdings.find(x => x.id === id);
-      const qty = parseFloat(document.getElementById('sellQty').value) || 0;
-      const price = parseFloat(document.getElementById('sellPrice').value) || 0;
-      const box = document.getElementById('sellPreviewBox');
-      if (!h) return;
-      const avg = getUnitAvgNative(h);
-      const fx = getFxRate(h);
-      const realizedSAR = (price - avg) * qty * fx;
-      box.innerHTML = `متوسط التكلفة الحالي: <strong>${fmt(avg, 2)} ${h.currency === 'USD' ? '$' : 'ر.س'}</strong> | الربح/الخسارة المحققة المتوقعة من هذه العملية: <strong class="${realizedSAR >= 0 ? 'pos' : 'neg'}">${realizedSAR >= 0 ? '+' : ''}${fmt(realizedSAR)} ر.س</strong>`;
-    }
-
-    function executeSell() {
-      const id = document.getElementById('sellAssetSelect').value;
-      const h = state.holdings.find(x => x.id === id);
-      const sellQty = parseFloat(document.getElementById('sellQty').value);
-      const sellPrice = parseFloat(document.getElementById('sellPrice').value);
-      if (!h || !isFinite(sellQty) || sellQty <= 0 || sellQty > h.qty || !isFinite(sellPrice) || sellPrice < 0) return;
-
-      const avgNative = getUnitAvgNative(h);
-      const fx = getFxRate(h);
-      const realizedSAR = (sellPrice - avgNative) * sellQty * fx;
-
-      // تحديث الكمية والتكلفة الأصلية المتبقية
-      const remainingQty = Math.max(0, Number(h.qty) - sellQty);
-      h.qty = remainingQty;
-      h.avgCost = avgNative;
-      h.costOverride = remainingQty * avgNative;
-
-      if (!state.portfoliosMeta[h.portfolio]) {
-        state.portfoliosMeta[h.portfolio] = { cash: 0, dividendsStocks: 0, dividendsSukuk: 0, realizedSalePnL: 0, realizedLoss: 0, notes: '' };
-      }
-      state.portfoliosMeta[h.portfolio].realizedSalePnL = (Number(state.portfoliosMeta[h.portfolio].realizedSalePnL) || 0) + realizedSAR;
-
-      const nowStr = new Date().toLocaleString('ar-SA');
-      state.lastUpdated = nowStr;
-      state.activityLogs.unshift({
-        date: nowStr,
-        text: `بيع ${sellQty} من ${h.name} (${h.portfolio}) بسعر ${sellPrice} ${h.currency === 'USD' ? '$' : 'ر.س'} — أثر محقق: ${realizedSAR >= 0 ? '+' : ''}${fmt(realizedSAR)} ر.س`
-      });
-
-      saveState();
-      closeModal('sellModal');
-      renderAll();
-      document.getElementById('syncText').textContent = `تم تسجيل بيع ${h.name} (${realizedSAR >= 0 ? '+' : ''}${fmt(realizedSAR)} ر.س)`;
-    }
-
-    function openDividendModal() {
-      document.getElementById('divType').value = 'cash';
-      document.getElementById('divCashAmount').value = '';
-      document.getElementById('divCashNote').value = '';
-      document.getElementById('bonusQty').value = '';
-      toggleDividendFields();
-      populateBonusStockOptions();
-      openModal('dividendModal');
-    }
-
-    function toggleDividendFields() {
-      const t = document.getElementById('divType').value;
-      document.getElementById('cashDivFields').style.display = t === 'cash' ? 'grid' : 'none';
-      document.getElementById('bonusShareFields').style.display = t === 'bonus_shares' ? 'block' : 'none';
-    }
-
-    function populateBonusStockOptions() {
-      const p = document.getElementById('divPortfolio').value;
-      const sel = document.getElementById('bonusStockSelect');
-      const list = state.holdings.filter(h => h.portfolio === p);
-      sel.innerHTML = list.map(h => `<option value="${h.id}">${h.name} (${h.ticker}) — الحالي: ${h.qty}</option>`).join('');
-    }
-
-    function saveDividendOrBonus() {
-      const type = document.getElementById('divType').value;
-      const portfolio = document.getElementById('divPortfolio').value;
-      const nowStr = new Date().toLocaleString('ar-SA');
-
-      if (!state.portfoliosMeta[portfolio]) {
-        state.portfoliosMeta[portfolio] = { cash: 0, dividendsStocks: 0, dividendsSukuk: 0, realizedSalePnL: 0, realizedLoss: 0, notes: '' };
-      }
-
-      if (type === 'cash') {
-        const amt = parseFloat(document.getElementById('divCashAmount').value);
-        const note = document.getElementById('divCashNote').value.trim();
-        if (!isFinite(amt) || amt <= 0) return;
-        state.portfoliosMeta[portfolio].dividendsStocks = (Number(state.portfoliosMeta[portfolio].dividendsStocks) || 0) + amt;
-        state.lastUpdated = nowStr;
-        state.activityLogs.unshift({
-          date: nowStr,
-          text: `توزيعات نقدية (+${fmt(amt)} ر.س) في ${portfolio}${note ? ' — ' + note : ''}`
-        });
-      } else {
-        const stockId = document.getElementById('bonusStockSelect').value;
-        const bQty = parseFloat(document.getElementById('bonusQty').value);
-        const h = state.holdings.find(x => x.id === stockId);
-        if (!h || !isFinite(bQty) || bQty <= 0) return;
-
-        const currentTotalCostNative = typeof h.costOverride === 'number'
-          ? Number(h.costOverride)
-          : (Number(h.qty) || 0) * (Number(h.avgCost) || 0);
-        const newTotalQty = (Number(h.qty) || 0) + bQty;
-        h.qty = newTotalQty;
-        h.costOverride = currentTotalCostNative;
-        h.avgCost = newTotalQty > 0 ? currentTotalCostNative / newTotalQty : 0;
-
-        state.lastUpdated = nowStr;
-        state.activityLogs.unshift({
-          date: nowStr,
-          text: `توزيعات أسهم منحة (+${bQty} سهم) في ${h.name} (${portfolio})`
-        });
-      }
-
-      saveState();
-      closeModal('dividendModal');
-      renderAll();
-      document.getElementById('syncText').textContent = 'تم حفظ التوزيعات وتحديث الحسابات';
-    }
-
-    function openEditModal(preselectId) {
-      const sel = document.getElementById('editAssetSelect');
-      sel.innerHTML = state.holdings.map(h =>
-        `<option value="${h.id}">[${h.portfolio}] ${h.name} (${h.ticker})</option>`
-      ).join('');
-      if (preselectId) {
-        sel.value = preselectId;
-      }
-      populateEditForm();
-      openModal('editAssetModal');
-    }
-
-    function populateEditForm() {
-      const id = document.getElementById('editAssetSelect').value;
-      const h = state.holdings.find(x => x.id === id);
-      if (!h) return;
-      document.getElementById('editPortfolio').value = h.portfolio;
-      document.getElementById('editCurrency').value = h.currency || 'SAR';
-      document.getElementById('editTicker').value = h.ticker || '';
-      document.getElementById('editName').value = h.name || '';
-      document.getElementById('editQty').value = h.qty !== undefined ? h.qty : 0;
-      document.getElementById('editAvg').value = h.avgCost !== undefined ? h.avgCost : 0;
-      document.getElementById('editCostOverride').value =
-        (typeof h.costOverride === 'number' && isFinite(h.costOverride)) ? h.costOverride : '';
-      document.getElementById('editPrice').value = h.price !== undefined ? h.price : 0;
-      document.getElementById('editTarget').value = h.target || '';
-    }
-
-    function saveEditedAsset() {
-      const id = document.getElementById('editAssetSelect').value;
-      const h = state.holdings.find(x => x.id === id);
-      if (!h) return;
-
-      h.portfolio = document.getElementById('editPortfolio').value;
-      h.currency = document.getElementById('editCurrency').value;
-      h.ticker = document.getElementById('editTicker').value.trim() || h.ticker;
-      h.name = document.getElementById('editName').value.trim() || h.name;
-      h.qty = parseFloat(document.getElementById('editQty').value) || 0;
-      h.avgCost = parseFloat(document.getElementById('editAvg').value) || 0;
-      h.price = parseFloat(document.getElementById('editPrice').value) || 0;
-      h.target = document.getElementById('editTarget').value.trim();
-
-      const rawOverride = document.getElementById('editCostOverride').value.trim();
-      if (rawOverride !== '' && isFinite(parseFloat(rawOverride))) {
-        h.costOverride = parseFloat(rawOverride);
-      } else {
-        delete h.costOverride;
-      }
-
-      state.lastUpdated = new Date().toLocaleString('ar-SA');
-      saveState();
-      closeModal('editAssetModal');
-      renderAll();
-      document.getElementById('syncText').textContent = `تم حفظ تعديلات: ${h.name}`;
-    }
-
-    function deleteSelectedAsset() {
-      const id = document.getElementById('editAssetSelect').value;
-      const idx = state.holdings.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const removedName = state.holdings[idx].name;
-      state.holdings.splice(idx, 1);
-      state.lastUpdated = new Date().toLocaleString('ar-SA');
-      saveState();
-      closeModal('editAssetModal');
-      renderAll();
-      document.getElementById('syncText').textContent = `تم حذف: ${removedName}`;
-    }
-
-    function autoCurrencyByPortfolio() {
-      const p = document.getElementById('newPortfolio').value;
-      document.getElementById('newCurrency').value = (p === 'السوق الأمريكي') ? 'USD' : 'SAR';
-    }
-
-    function addStock() {
-      const portfolio = document.getElementById('newPortfolio').value;
-      const currency = document.getElementById('newCurrency').value;
-      const ticker = document.getElementById('newTicker').value.trim();
-      const name = document.getElementById('newName').value.trim();
-      const qty = parseFloat(document.getElementById('newQty').value) || 0;
-      const avgCost = parseFloat(document.getElementById('newAvg').value) || 0;
-      const price = parseFloat(document.getElementById('newPrice').value) || 0;
-      const target = document.getElementById('newTarget').value.trim();
-      if (!ticker || !name || qty <= 0) return;
-      state.holdings.push({
-        id: 'custom-' + Date.now(),
-        portfolio,
-        currency,
-        ticker,
-        name,
-        qty,
-        avgCost,
-        price,
-        target
-      });
-      state.lastUpdated = new Date().toLocaleString('ar-SA');
-      saveState();
-      closeModal('addStockModal');
-      renderAll();
-    }
-
-    function parseCsvAndApplyPrices(csvText) {
-      const rows = String(csvText || '').split(/\r?\n/).filter(r => r.trim());
-      const priceMap = {};
-      rows.forEach(row => {
-        const cols = row.split(',').map(c => c.replace(/^"|"$/g, '').trim());
-        if (cols.length >= 2) {
-          const rawCode = cols[0].replace(/^(TADAWUL|NASDAQ|NYSE):/i, '').trim().toUpperCase();
-          const num = parseFloat(cols[1]);
-          if (rawCode && isFinite(num) && num > 0) {
-            priceMap[rawCode] = num;
-          }
-        }
-      });
-
-      let updatedCount = 0;
-      state.holdings.forEach(h => {
-        const key = String(h.ticker || '').toUpperCase();
-        if (priceMap[key] !== undefined) {
-          h.price = priceMap[key];
-          updatedCount++;
-        }
-      });
-
-      if (updatedCount > 0) {
-        state.lastUpdated = new Date().toLocaleString('ar-SA');
-        saveState();
-        renderAll();
-      }
-      return updatedCount;
-    }
-
-    async function syncFromGoogleSheet() {
-      const statusEl = document.getElementById('syncText');
-      const url = (state.sheetUrl || PUBLISHED_CSV_URL).trim();
-      statusEl.textContent = 'جاري جلب الأسعار من Google Sheets...';
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
-
-      try {
-        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) {
-          statusEl.textContent = 'تعذر الجلب التلقائي — استخدم اللصق السريع لتحديث الأسعار فوراً';
-          return;
-        }
-        const text = await res.text();
-        if (!text || text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
-          statusEl.textContent = 'تعذر قراءة CSV — تأكد من نشر الشيت CSV أو استخدم اللصق السريع';
-          return;
-        }
-        const count = parseCsvAndApplyPrices(text);
-        if (count > 0) {
-          statusEl.textContent = `تمت المزامنة (${count} أصل) من Google Sheets`;
-        } else {
-          statusEl.textContent = 'لم يتم العثور على أسعار صالحة في الشيت — استخدم اللصق السريع';
-        }
-      } catch (err) {
-        clearTimeout(timer);
-        statusEl.textContent = 'تعذر الاتصال بالشيت تلقائياً — استخدم اللصق السريع لتحديث الأسعار فوراً';
-      }
-    }
-
-    function saveAndSyncSheet() {
-      const val = document.getElementById('sheetUrlInput').value.trim();
-      if (val) {
-        state.sheetUrl = val;
-        saveState();
-      }
-      closeModal('sheetModal');
-      syncFromGoogleSheet();
-    }
-
-    function applyQuickPaste() {
-      const raw = document.getElementById('quickPasteInput').value || '';
-      const lines = raw.split(/\r?\n/).filter(l => l.trim());
-      let count = 0;
-      lines.forEach(line => {
-        const parts = line.trim().split(/[\s,;\t]+/).filter(Boolean);
-        if (parts.length >= 2) {
-          const code = parts[0].replace(/^(TADAWUL|NASDAQ|NYSE):/i, '').trim().toUpperCase();
-          const price = parseFloat(parts[1]);
-          if (code && isFinite(price) && price > 0) {
-            state.holdings.forEach(h => {
-              if (String(h.ticker || '').toUpperCase() === code) {
-                h.price = price;
-                count++;
-              }
-            });
-          }
-        }
-      });
-      if (count > 0) {
-        state.lastUpdated = new Date().toLocaleString('ar-SA');
-        saveState();
-        renderAll();
-        document.getElementById('syncText').textContent = `تم تحديث ${count} أصل عبر اللصق السريع`;
-      }
-      document.getElementById('quickPasteInput').value = '';
-      closeModal('sheetModal');
-    }
-
-    renderAll();
-  </script>
-</body>
-</html>
+      const totalOriginalCost = summaries.reduce((a, s)
