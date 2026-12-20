@@ -884,7 +884,7 @@
 
   <script>
     const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSF40-5IHmSJqRV2ImOVUdqHb5zx43qXpKsZbO7FSKlnWYosX2lJeEuNzWF9WozThWt9tszTMOzw65u/pub?output=csv';
-    const STORAGE_KEY = 'tadawul_portfolios_clean_v7';
+    const STORAGE_KEY = 'tadawul_portfolios_clean_v8';
     const USD_TO_SAR = 3.75;
     const PORTFOLIO_ORDER = [
       'الأهلي كابيتال',
@@ -965,7 +965,7 @@
           { id: 'ahli-6014', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '6014', name: 'الأمار', qty: 2100, avgCost: 49.63624, costOverride: 104236.11, price: 49.90, target: '52 - 54' },
           { id: 'ahli-8210', portfolio: 'الأهلي كابيتال', currency: 'SAR', ticker: '8210', name: 'بوبا العربية', qty: 369, avgCost: 191.29989, costOverride: 70589.66, price: 150.50, target: '' },
 
-          // دراية المالية
+          // دراية المالية (تم تصحيح رمز أميانتيت إلى 2160 والموارد إلى 1833)
           { id: 'der-3050', portfolio: 'دراية المالية', currency: 'SAR', ticker: '3050', name: 'أسمنت الجنوب', qty: 1320, avgCost: 32.9618, price: 15.23, target: '' },
           { id: 'der-4163', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4163', name: 'المواساة', qty: 215, avgCost: 81.8891, price: 58.80, target: '' },
           { id: 'der-4142', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4142', name: 'اس ام سي (SMC)', qty: 36, avgCost: 25.0000, price: 12.20, target: '' },
@@ -974,9 +974,9 @@
           { id: 'der-4183', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4183', name: 'سمو', qty: 950, avgCost: 39.4254, price: 29.22, target: '' },
           { id: 'der-4330', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4330', name: 'الراجحي ريت', qty: 1191, avgCost: 8.2236, price: 7.09, target: '' },
           { id: 'der-7203', portfolio: 'دراية المالية', currency: 'SAR', ticker: '7203', name: 'علم', qty: 51, avgCost: 631.4706, price: 637.50, target: '' },
-          { id: 'der-4140', portfolio: 'دراية المالية', currency: 'SAR', ticker: '4140', name: 'الموارد', qty: 50, avgCost: 88.7930, price: 83.85, target: '' },
+          { id: 'der-1833', portfolio: 'دراية المالية', currency: 'SAR', ticker: '1833', name: 'الموارد', qty: 50, avgCost: 88.7930, price: 83.85, target: '' },
           { id: 'der-2081', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2081', name: 'الخريف', qty: 9, avgCost: 128.4578, price: 80.35, target: '' },
-          { id: 'der-2150', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2150', name: 'أميانتيت', qty: 2000, avgCost: 22.0974, price: 9.02, target: '' },
+          { id: 'der-2160', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2160', name: 'أميانتيت', qty: 2000, avgCost: 22.0974, price: 9.02, target: '' },
           { id: 'der-2310', portfolio: 'دراية المالية', currency: 'SAR', ticker: '2310', name: 'سبكيم', qty: 5602, avgCost: 25.2594, price: 12.00, target: '' },
 
           // الراجحي كابيتال
@@ -1434,10 +1434,6 @@
           if (!matched) unmatched.push(ticker);
         }
 
-        console.log('[Sheet Sync] Delimiter:', JSON.stringify(delimiter), '| Columns:', { tickerIdx, priceIdx });
-        console.log('[Sheet Sync] Sample rows:', rows.slice(0, 5));
-        if (unmatched.length) console.log('[Sheet Sync] Unmatched tickers:', unmatched);
-
         state.lastUpdated = new Date().toLocaleString('ar-SA');
         saveState();
         renderAll();
@@ -1446,7 +1442,6 @@
           ? `تم تحديث ${updatedCount} سعر سوق بنجاح (التكاليف التاريخية محفوظة)`
           : `لم تُطابق أي رموز — أول رموز بالشيت: ${unmatched.slice(0, 5).join(', ') || 'لا يوجد'}`;
       } catch (err) {
-        console.error('[Sheet Sync] Error:', err);
         document.getElementById('syncText').textContent = 'تعذر الاتصال بالرابط — يمكنك استخدام اللصق السريع';
         if (!silent) alert('تعذر جلب البيانات من الرابط. تأكد من أن الشيت منشور بصيغة CSV.');
       }
