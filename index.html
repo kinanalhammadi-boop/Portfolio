@@ -884,7 +884,7 @@
 
   <script>
     const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSF40-5IHmSJqRV2ImOVUdqHb5zx43qXpKsZbO7FSKlnWYosX2lJeEuNzWF9WozThWt9tszTMOzw65u/pub?output=csv';
-    const STORAGE_KEY = 'tadawul_portfolios_clean_v6';
+    const STORAGE_KEY = 'tadawul_portfolios_clean_v7';
     const USD_TO_SAR = 3.75;
     const PORTFOLIO_ORDER = [
       'الأهلي كابيتال',
@@ -1006,7 +1006,7 @@
     function loadState() {
       const def = cloneDefault();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tadawul_portfolios_clean_v5');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return def;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.holdings)) return def;
@@ -1161,7 +1161,6 @@
       const totalActualRealized = summaries.reduce((a, s) => a + s.actualRealizedPnL, 0);
       const totalCash = PORTFOLIO_ORDER.reduce((a, p) => a + (Number((state.portfoliosMeta[p] || {}).cash) || 0), 0);
 
-      // KPIs
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi-card">
           <div class="kpi-label">إجمالي التكلفة الأصلية</div>
@@ -1195,12 +1194,10 @@
         </div>
       `;
 
-      // Last updated
       document.getElementById('lastUpdatedLabel').textContent = state.lastUpdated
         ? `آخر تحديث للأسعار: ${state.lastUpdated}`
         : 'آخر تحديث للأسعار: لم تتم المزامنة بعد';
 
-      // Target Alerts
       const alertItems = [];
       state.holdings.forEach(h => {
         if ((Number(h.qty) || 0) <= 0) return;
@@ -1218,7 +1215,6 @@
         ? alertItems.join('')
         : '<div class="alert-item alert-info"><span>لا توجد أصول وصلت أو اقتربت من أهداف التخارج حالياً.</span></div>';
 
-      // Activity Logs
       const logs = state.activityLogs.slice(0, 8);
       document.getElementById('activityLogList').innerHTML = logs.map(l => `
         <div class="log-row">
@@ -1227,7 +1223,6 @@
         </div>
       `).join('');
 
-      // Portfolio Cards
       document.getElementById('portfoliosGrid').innerHTML = summaries.map(s => `
         <div class="p-card">
           <div class="p-card-head">
@@ -1256,7 +1251,6 @@
         </div>
       `).join('');
 
-      // Table Rows
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filtered = state.holdings.filter(h => {
         if (currentFilter !== 'ALL' && h.portfolio !== currentFilter) return false;
@@ -1338,7 +1332,6 @@
       });
     }
 
-    // Normalize Arabic/Persian digits, strip prefixes like TADAWUL:, NASDAQ:, .SR, .SA, BOM, quotes
     function normalizeTicker(raw) {
       if (!raw) return '';
       const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -1352,7 +1345,6 @@
       return s.trim().toUpperCase();
     }
 
-    // Parse CSV line safely respecting quoted fields like "5,500.00"
     function parseCsvLine(line, delimiter = ',') {
       const result = [];
       let current = '';
@@ -1372,7 +1364,6 @@
       return result;
     }
 
-    // Parse price strings like "5,500.00 ر.س" or "434.53" or "١٠٫٨٠"
     function parseMarketPrice(raw) {
       if (!raw) return NaN;
       const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -1384,7 +1375,6 @@
       return parseFloat(cleaned);
     }
 
-    // Google Sheets Sync (updates ONLY market price)
     async function syncFromGoogleSheet(silent = false) {
       const url = (state.sheetUrl || PUBLISHED_CSV_URL).trim();
       if (!url) {
@@ -1400,7 +1390,6 @@
         const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
         if (!lines.length) throw new Error('Empty CSV');
 
-        // Auto-detect delimiter (comma, semicolon, or tab)
         const sample = lines[0];
         let delimiter = ',';
         if (sample.includes('\t') && !sample.includes(',')) delimiter = '\t';
@@ -1408,7 +1397,6 @@
 
         const rows = lines.map(l => parseCsvLine(l, delimiter));
 
-        // Scan first 5 rows for header columns
         let tickerIdx = 0;
         let priceIdx = 1;
         let startRow = 0;
@@ -1496,7 +1484,6 @@
       document.getElementById('syncText').textContent = `تم تطبيق اللصق السريع وتحديث ${count} سعر`;
     }
 
-    // Sell Modal
     function openSellModal() {
       const sel = document.getElementById('sellAssetSelect');
       sel.innerHTML = state.holdings
@@ -1560,7 +1547,6 @@
       closeModal('sellModal');
     }
 
-    // Dividend / Bonus Shares Modal
     function openDividendModal() {
       toggleDividendFields();
       populateBonusStockOptions();
@@ -1617,7 +1603,6 @@
       closeModal('dividendModal');
     }
 
-    // Edit Asset Modal
     function openEditModal(preselectId) {
       const sel = document.getElementById('editAssetSelect');
       sel.innerHTML = state.holdings
@@ -1687,7 +1672,6 @@
       closeModal('editAssetModal');
     }
 
-    // Add Asset Modal
     function autoCurrencyByPortfolio() {
       const p = document.getElementById('newPortfolio').value;
       document.getElementById('newCurrency').value = p === 'السوق الأمريكي' ? 'USD' : 'SAR';
@@ -1726,14 +1710,12 @@
       closeModal('addStockModal');
     }
 
-    // Close modal on backdrop click
     document.querySelectorAll('.modal-backdrop').forEach(el => {
       el.addEventListener('click', (e) => {
         if (e.target === el) el.classList.remove('open');
       });
     });
 
-    // Initial render & auto-sync every 5 minutes
     renderAll();
     syncFromGoogleSheet(true);
     setInterval(() => syncFromGoogleSheet(true), 5 * 60 * 1000);
