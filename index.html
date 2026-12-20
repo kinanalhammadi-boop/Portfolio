@@ -1338,7 +1338,7 @@
       });
     }
 
-    // Normalize Arabic/Persian digits, strip prefixes like TADAWUL:, NASDAQ:, .SR, BOM, quotes
+    // Normalize Arabic/Persian digits, strip prefixes like TADAWUL:, NASDAQ:, .SR, .SA, BOM, quotes
     function normalizeTicker(raw) {
       if (!raw) return '';
       const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -1348,7 +1348,7 @@
         .trim()
         .replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)));
       if (s.includes(':')) s = s.split(':').pop();
-      s = s.replace(/\.SR$/i, '');
+      s = s.replace(/\.(SR|SA)$/i, '');
       return s.trim().toUpperCase();
     }
 
@@ -1401,24 +1401,27 @@
         if (!lines.length) throw new Error('Empty CSV');
 
         // Auto-detect delimiter (comma, semicolon, or tab)
-        const firstLine = lines[0];
+        const sample = lines[0];
         let delimiter = ',';
-        if (firstLine.includes('\t') && !firstLine.includes(',')) delimiter = '\t';
-        else if (firstLine.includes(';') && !firstLine.includes(',')) delimiter = ';';
+        if (sample.includes('\t') && !sample.includes(',')) delimiter = '\t';
+        else if (sample.includes(';') && !sample.includes(',')) delimiter = ';';
 
         const rows = lines.map(l => parseCsvLine(l, delimiter));
 
-        // Detect ticker/price column indices from header row (defaults to 0 and 1)
+        // Scan first 5 rows for header columns
         let tickerIdx = 0;
         let priceIdx = 1;
         let startRow = 0;
-        const header = rows[0].map(c => c.replace(/\s+/g, ' ').trim().toLowerCase());
-        const foundTicker = header.findIndex(h => h.includes('رمز') || h.includes('ticker') || h.includes('symbol'));
-        const foundPrice = header.findIndex(h => h.includes('سعر') || h.includes('price'));
-        if (foundTicker !== -1 && foundPrice !== -1) {
-          tickerIdx = foundTicker;
-          priceIdx = foundPrice;
-          startRow = 1;
+        for (let r = 0; r < Math.min(5, rows.length); r++) {
+          const hdr = rows[r].map(c => c.replace(/\s+/g, ' ').trim().toLowerCase());
+          const tIdx = hdr.findIndex(h => h.includes('رمز') || h.includes('ticker') || h.includes('symbol'));
+          const pIdx = hdr.findIndex(h => h.includes('سعر') || h.includes('price') || h.includes('nav'));
+          if (tIdx !== -1 && pIdx !== -1) {
+            tickerIdx = tIdx;
+            priceIdx = pIdx;
+            startRow = r + 1;
+            break;
+          }
         }
 
         let updatedCount = 0;
@@ -1440,11 +1443,11 @@
               matched = true;
             }
           });
-          if (!matched) unmatched.push(`${ticker}=${price}`);
+          if (!matched) unmatched.push(ticker);
         }
 
         console.log('[Sheet Sync] Delimiter:', JSON.stringify(delimiter), '| Columns:', { tickerIdx, priceIdx });
-        console.log('[Sheet Sync] Sample rows:', rows.slice(0, 4));
+        console.log('[Sheet Sync] Sample rows:', rows.slice(0, 5));
         if (unmatched.length) console.log('[Sheet Sync] Unmatched tickers:', unmatched);
 
         state.lastUpdated = new Date().toLocaleString('ar-SA');
@@ -1453,7 +1456,7 @@
 
         document.getElementById('syncText').textContent = updatedCount > 0
           ? `تم تحديث ${updatedCount} سعر سوق بنجاح (التكاليف التاريخية محفوظة)`
-          : `اكتملت المزامنة — لم تُطابق أي رموز جديدة (صفوف مقروءة: ${rows.length - startRow})`;
+          : `لم تُطابق أي رموز — أول رموز بالشيت: ${unmatched.slice(0, 5).join(', ') || 'لا يوجد'}`;
       } catch (err) {
         console.error('[Sheet Sync] Error:', err);
         document.getElementById('syncText').textContent = 'تعذر الاتصال بالرابط — يمكنك استخدام اللصق السريع';
